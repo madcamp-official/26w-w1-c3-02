@@ -16,13 +16,13 @@ router = APIRouter(prefix="/api")
 
 # ---------- 내가 올린 글 ----------
 
-# 글 하나에 온 지원 중 결과를 기다리는 것. 먼저 지원한 순서로 돌려준다.
-def pending_applications(db: Session, post: Post) -> list[dict]:
+# 글 하나에 온 지원. 결과를 기다리는 것과 이미 정한 것이 모두 들어 있다. 먼저 지원한 순서로 돌려준다.
+def post_applications(db: Session, post: Post) -> list[dict]:
     rows = db.exec(
         select(Application, Slot, Member)
         .join(Slot, Application.slot_id == Slot.id)
         .join(Member, Application.applicant_id == Member.id)
-        .where(Slot.post_id == post.id, Application.status == "pending")
+        .where(Slot.post_id == post.id)
         .order_by(Application.id)
     ).all()
     return [
@@ -30,6 +30,7 @@ def pending_applications(db: Session, post: Post) -> list[dict]:
             "id": application.id,
             "session": slot.session,
             "slot_no": slot.slot_no,
+            "status": application.status,
             "applicant": member_info(db, applicant),
         }
         for application, slot, applicant in rows
@@ -40,10 +41,17 @@ def pending_applications(db: Session, post: Post) -> list[dict]:
 @router.get("/me/posts")
 def list_my_posts(db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
     posts = db.exec(select(Post).where(Post.leader_id == me.id).order_by(Post.id.desc())).all()
-    return [
-        {"id": p.id, "song": p.song, "artist": p.artist, "applications": pending_applications(db, p)}
-        for p in posts
-    ]
+    result = []
+    for p in posts:
+        applications = post_applications(db, p)
+        result.append({
+            "id": p.id,
+            "song": p.song,
+            "artist": p.artist,
+            "applications": [a for a in applications if a["status"] == "pending"],
+            "decided": [a for a in applications if a["status"] != "pending"],  # 수락하거나 거절한 내역
+        })
+    return result
 
 
 # A-09 글 삭제. 글의 자리와 지원도 DB가 함께 지운다. 알림은 보내지 않는다.
@@ -131,6 +139,16 @@ def reject(application_id: int, db: Session = Depends(get_db), me: Member = Depe
     add_notification(db, application.applicant_id, "rejected", post)
     db.commit()
     return {"id": application_id, "slot_id": slot_id, "status": "rejected"}
+
+
+# 수락/거절 내역 지우기. 내역만 사라지고, 수락된 사람의 자리와 지원자가 받은 알림은 그대로 남는다.
+@router.delete("/me/decisions/{application_id}", status_code=204)
+def delete_decision(application_id: int, db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
+    application, _ = find_application_to_decide(db, application_id, me)
+    if application.status == "pending":
+        raise HTTPException(409, "아직 결과를 정하지 않은 지원입니다")
+    db.delete(application)
+    db.commit()
 
 
 # ---------- 내가 지원한 글 ----------

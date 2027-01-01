@@ -164,6 +164,8 @@ textarea { display: block; resize: vertical; }
 .danger { border-color: var(--red); color: var(--red); }
 .danger-fill, .danger-fill:hover { border-color: var(--red); background: var(--red); color: #ffffff; }
 .my-section h3 { margin: 10px 0 0; font-size: 18px; }
+.decided { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding-top: 20px; }
+.decided h4 { margin: 0; color: var(--gray); font-size: 16px; }
 .info { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .info-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
 .info-row dt { padding-top: 8px; color: var(--gray); }

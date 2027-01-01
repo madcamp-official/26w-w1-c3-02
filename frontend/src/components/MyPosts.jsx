@@ -1,6 +1,6 @@
 // 마이페이지의 '내가 올린 구인 글'과 '지원 현황'
 import { useState } from "react";
-import { acceptApplication, deletePost, getMyPosts, rejectApplication } from "../api.js";
+import { acceptApplication, deleteDecision, deletePost, getMyPosts, rejectApplication } from "../api.js";
 import { slotLabel } from "../sessions.js";
 import { useList } from "../useList.js";
 import MemberName from "./MemberName.jsx";
@@ -14,6 +14,7 @@ export default function MyPosts() {
 
   // 글마다 들어 있는 지원을 한 줄로 모은다
   const applications = posts?.flatMap((post) => post.applications.map((a) => ({ ...a, post })));
+  const decided = posts?.flatMap((post) => post.decided.map((a) => ({ ...a, post }))); // 이미 수락하거나 거절한 지원
 
   async function handleDelete(id) {
     await run(() => deletePost(id));
@@ -60,6 +61,25 @@ export default function MyPosts() {
           </li>
         ))}
       </ul>
+
+      {decided?.length > 0 && (
+        <div className="decided line-above">
+          <h4>수락/거절 내역</h4>
+          <ul className="my-list">
+            {decided.map((a) => (
+              <li key={a.id}>
+                <p>
+                  ({a.post.song} / {a.post.artist} / {slotLabel(a)}) <MemberName member={a.applicant} />님의 지원을{" "}
+                  <strong className={`result ${a.status}`}>{a.status === "accepted" ? "수락" : "거절"}</strong> 했어요
+                </p>
+                <div className="my-buttons">
+                  <button type="button" className="button small" aria-label={`${a.applicant.name} ${a.post.song} 내역 지우기`} disabled={sending} onClick={() => run(() => deleteDecision(a.id))}>X</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

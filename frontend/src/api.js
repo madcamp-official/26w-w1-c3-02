@@ -40,6 +40,7 @@ export const getMyPosts = () => request("GET", "/api/me/posts");
 export const deletePost = (id) => request("DELETE", `/api/posts/${id}`);
 export const acceptApplication = (id) => request("POST", `/api/applications/${id}/accept`);
 export const rejectApplication = (id) => request("POST", `/api/applications/${id}/reject`);
+export const deleteDecision = (id) => request("DELETE", `/api/me/decisions/${id}`);
 export const getMyApplications = () => request("GET", "/api/me/applications");
 export const getMyNotifications = () => request("GET", "/api/me/notifications");
 export const deleteNotification = (id) => request("DELETE", `/api/notifications/${id}`);
