@@ -4,6 +4,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 import applications
 import members
+import mypage
 import posts
 from auth import get_secret_key
 from database import create_tables
@@ -18,3 +19,4 @@ create_tables()
 app.include_router(members.router)
 app.include_router(posts.router)
 app.include_router(applications.router)
+app.include_router(mypage.router)
