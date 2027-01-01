@@ -119,6 +119,8 @@ textarea { display: block; resize: vertical; }
 .my-section { display: flex; flex-direction: column; gap: 14px; }
 .button.small { min-width: 0; min-height: 40px; padding: 0 14px; }
 .danger { border-color: var(--red); color: var(--red); }
+.danger-fill, .danger-fill:hover { border-color: var(--red); background: var(--red); color: #ffffff; }
+.my-section h3 { margin: 10px 0 0; font-size: 18px; }
 .info { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .info-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
 .info-row dt { padding-top: 8px; color: var(--gray); }
@@ -130,8 +132,18 @@ textarea { display: block; resize: vertical; }
 .my-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .my-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 8px; overflow-wrap: anywhere; }
 .my-list li > p { min-width: 0; }
-.my-list li > .button, .ask { margin-left: auto; }
-.ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.my-buttons { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.result { padding: 2px 8px; border-radius: 6px; }
+.result.accepted { background: var(--drum); }
+.result.rejected { background: #f9d0cd; }
+
+/* 이름과, 커서를 올리면 나오는 정보 블록 */
+.member-name { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: default; }
+.member-name:has(.member-card) { text-decoration: none; }
+.member-card { position: fixed; z-index: 20; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1.5px solid var(--ink); border-radius: 8px; background: #ffffff; box-shadow: 4px 4px 0 #cccccc; color: var(--ink); font-size: 14px; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.member-card > strong { font-size: 16px; }
+.member-card a { color: inherit; }
+.member-sessions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 @media (max-width: 560px) {
   .info-row { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
 }

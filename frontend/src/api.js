@@ -38,3 +38,8 @@ export const cancelApplication = (id) => request("DELETE", `/api/applications/${
 export const updateMe = (values) => request("PATCH", "/api/me", values);
 export const getMyPosts = () => request("GET", "/api/me/posts");
 export const deletePost = (id) => request("DELETE", `/api/posts/${id}`);
+export const acceptApplication = (id) => request("POST", `/api/applications/${id}/accept`);
+export const rejectApplication = (id) => request("POST", `/api/applications/${id}/reject`);
+export const getMyApplications = () => request("GET", "/api/me/applications");
+export const getMyNotifications = () => request("GET", "/api/me/notifications");
+export const deleteNotification = (id) => request("DELETE", `/api/notifications/${id}`);

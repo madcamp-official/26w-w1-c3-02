@@ -1,6 +1,8 @@
 // 6. 마이페이지
 import { updateMe } from "../api.js";
 import EditableRow from "../components/EditableRow.jsx";
+import MyApplications from "../components/MyApplications.jsx";
+import MyNotifications from "../components/MyNotifications.jsx";
 import MyPosts from "../components/MyPosts.jsx";
 import { sessionLabel } from "../sessions.js";
 
@@ -39,6 +41,8 @@ export default function MyPage({ me, onChange }) {
       </section>
 
       <MyPosts />
+      <MyApplications />
+      <MyNotifications />
     </div>
   );
 }

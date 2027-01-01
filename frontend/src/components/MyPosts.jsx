@@ -1,31 +1,23 @@
-// 마이페이지의 '내가 올린 구인 글'
-import { useEffect, useState } from "react";
-import { deletePost, getMyPosts } from "../api.js";
+// 마이페이지의 '내가 올린 구인 글'과 '지원 현황'
+import { useState } from "react";
+import { acceptApplication, deletePost, getMyPosts, rejectApplication } from "../api.js";
+import { slotLabel } from "../sessions.js";
+import { useList } from "../useList.js";
+import MemberName from "./MemberName.jsx";
+
+// 이름 뒤에 붙는 말. 마지막 글자에 받침이 있으면 '이', 없으면 '가'
+const josa = (name) => ((name.charCodeAt(name.length - 1) - 0xac00) % 28 > 0 ? "이" : "가");
 
 export default function MyPosts() {
-  const [posts, setPosts] = useState(null); // 아직 못 받았으면 null
+  const { list: posts, error, sending, run } = useList(getMyPosts);
   const [askingId, setAskingId] = useState(null); // 정말 삭제할지 묻고 있는 글의 번호
-  const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
 
-  const load = () => getMyPosts().then(setPosts);
+  // 글마다 들어 있는 지원을 한 줄로 모은다
+  const applications = posts?.flatMap((post) => post.applications.map((a) => ({ ...a, post })));
 
-  useEffect(() => {
-    load().catch((e) => setError(e.message));
-  }, []);
-
-  // 성공하든 실패하든 목록을 새로 불러와서 지금 상태를 보여준다
   async function handleDelete(id) {
-    setSending(true);
-    setError("");
-    try {
-      await deletePost(id);
-    } catch (e) {
-      setError(e.message);
-    }
-    await load().catch((e) => setError(e.message));
+    await run(() => deletePost(id));
     setAskingId(null);
-    setSending(false);
   }
 
   return (
@@ -39,14 +31,32 @@ export default function MyPosts() {
             <p><span className="hint">곡</span> {post.song}</p>
             <p><span className="hint">가수</span> {post.artist}</p>
             {askingId === post.id ? (
-              <div className="ask" role="group" aria-label="삭제 확인">
+              <div className="my-buttons" role="group" aria-label="삭제 확인">
                 <p>이 글을 삭제할까요? 되돌릴 수 없습니다</p>
                 <button type="button" className="button small danger" disabled={sending} onClick={() => handleDelete(post.id)}>삭제</button>
                 <button type="button" className="button small" autoFocus disabled={sending} onClick={() => setAskingId(null)}>취소</button>
               </div>
             ) : (
-              <button type="button" className="button small danger" aria-label={`${post.song} 삭제`} disabled={sending} onClick={() => setAskingId(post.id)}>삭제</button>
+              <div className="my-buttons">
+                <button type="button" className="button small danger" aria-label={`${post.song} 삭제`} disabled={sending} onClick={() => setAskingId(post.id)}>삭제</button>
+              </div>
             )}
+          </li>
+        ))}
+      </ul>
+
+      <h3>지원 현황</h3>
+      {applications?.length === 0 && <p className="hint">결과를 기다리는 지원이 없습니다</p>}
+      <ul className="my-list">
+        {applications?.map((a) => (
+          <li key={a.id}>
+            <p>
+              ({a.post.song} / {a.post.artist} / {slotLabel(a)})에 <MemberName member={a.applicant} />{josa(a.applicant.name)} 지원
+            </p>
+            <div className="my-buttons">
+              <button type="button" className="button small main-button" disabled={sending} onClick={() => run(() => acceptApplication(a.id))}>수락</button>
+              <button type="button" className="button small" disabled={sending} onClick={() => run(() => rejectApplication(a.id))}>거절</button>
+            </div>
           </li>
         ))}
       </ul>
