@@ -12,8 +12,8 @@
 
 | 이름 | 학교 | GitHub | 역할 |
 |---|---|---|---|
-| 노주희 | 고려대 | [torchroh](https://github.com/torchroh) |  |
-| 이호경 | KAIST | [Sm1t0921](https://github.com/Sm1t0921) |  |
+| 노주희 | 고려대 | https://github.com/torchroh |  |
+| 이호경 | KAIST | https://github.com/Sm1t0921 |  |
 
 ---
 
