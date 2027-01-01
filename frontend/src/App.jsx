@@ -1,0 +1,50 @@
+// 주소마다 어떤 화면을 보여줄지 정하는 파일
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import { getMe } from "./api.js";
+import TopMenu from "./components/TopMenu.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import MyPage from "./pages/MyPage.jsx";
+import NewPostPage from "./pages/NewPostPage.jsx";
+import PostsPage from "./pages/PostsPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
+
+export default function App() {
+  const [me, setMe] = useState(null); // 로그인한 회원. 로그인 전이면 null
+  const [checking, setChecking] = useState(true); // 로그인했는지 확인하는 중인지
+  const [error, setError] = useState("");
+
+  // 사이트를 열면 로그인한 상태인지 서버에 한 번 물어본다
+  useEffect(() => {
+    getMe()
+      .then(setMe)
+      .catch((e) => {
+        if (e.status !== 401) setError(e.message); // 401은 로그인 전이라는 뜻이라 오류가 아니다
+      })
+      .finally(() => setChecking(false));
+  }, []);
+
+  if (checking) return null;
+
+  // 로그인해야 볼 수 있는 화면. 로그인 전이면 로그인 페이지로 보낸다.
+  const needLogin = (page) => (me ? page : <Navigate to="/login" replace />);
+
+  return (
+    <>
+      <TopMenu me={me} />
+      <main>
+        {error && <p className="error center" role="alert">{error}</p>}
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/login" element={<LoginPage onLogin={setMe} />} />
+          <Route path="/posts" element={needLogin(<PostsPage />)} />
+          <Route path="/posts/new" element={needLogin(<NewPostPage />)} />
+          <Route path="/mypage" element={needLogin(<MyPage />)} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
