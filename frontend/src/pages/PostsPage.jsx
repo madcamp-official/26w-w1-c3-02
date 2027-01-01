@@ -41,18 +41,17 @@ export default function PostsPage({ me }) {
 
       <div className="list-body">
         <div className="filters">
-          <div role="group" aria-label="정렬">
-            {SORTS.map(({ code, label }) => (
-              <button key={code} type="button" aria-pressed={sort === code} onClick={() => setSort(code)}>{label}</button>
-            ))}
-          </div>
           <div role="group" aria-label="구인 악기별">
-            <p className="hint">구인 악기별</p>
             <button type="button" aria-pressed={session === ""} onClick={() => setSession("")}>전체</button>
             {SESSIONS.map(({ code, label }) => (
-              <button key={code} type="button" aria-pressed={session === code} onClick={() => setSession(code)}>
+              <button key={code} type="button" className={code} aria-pressed={session === code} onClick={() => setSession(code)}>
                 <span className={`dot ${code}`} />{label}
               </button>
+            ))}
+          </div>
+          <div className="sorts" role="group" aria-label="정렬">
+            {SORTS.map(({ code, label }) => (
+              <button key={code} type="button" aria-pressed={sort === code} onClick={() => setSort(code)}>{label}</button>
             ))}
           </div>
         </div>

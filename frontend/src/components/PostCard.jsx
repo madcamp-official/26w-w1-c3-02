@@ -35,7 +35,7 @@ export default function PostCard({ post, me, closed, onChange }) {
       return <button type="button" className="button" disabled={sending} onClick={() => send(() => cancelApplication(slot.my_application_id))}>지원 취소</button>;
     }
     if (canApply) {
-      return <button type="button" className="button" disabled={sending} onClick={() => handleApply(slot)}>지원하기</button>;
+      return <button type="button" className="button apply" disabled={sending} onClick={() => handleApply(slot)}>지원하기</button>;
     }
     return <span>구하는 중</span>;
   }

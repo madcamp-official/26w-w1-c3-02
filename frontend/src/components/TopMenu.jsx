@@ -14,27 +14,25 @@ export default function TopMenu({ me }) {
 
   return (
     <header className="top-menu">
-      <div className="top-row">
-        {/* 로고 그림이 생기면 이 글자를 그림으로 바꾼다 */}
-        <Link to="/" className="logo">합주 구인</Link>
-        <div className="top-buttons">
-          {me ? (
-            <>
-              <strong>{me.name}님</strong>
-              <button type="button" className="button" onClick={handleLogout}>로그아웃</button>
-            </>
-          ) : (
-            <>
-              <Link to="/signup" className="button">회원가입</Link>
-              <Link to="/login" className="button">로그인</Link>
-            </>
-          )}
-        </div>
-      </div>
+      {/* 로고 그림이 생기면 이 글자를 그림으로 바꾼다 */}
+      <Link to="/" className="logo">합주 구인</Link>
       <nav aria-label="상단 메뉴">
         <NavLink to="/posts" className="button">세션 구인 글</NavLink>
         <NavLink to="/mypage" className="button">마이페이지</NavLink>
       </nav>
+      <div className="top-buttons">
+        {me ? (
+          <>
+            <strong>{me.name}님</strong>
+            <button type="button" className="button" onClick={handleLogout}>로그아웃</button>
+          </>
+        ) : (
+          <>
+            <Link to="/signup" className="button">회원가입</Link>
+            <Link to="/login" className="button">로그인</Link>
+          </>
+        )}
+      </div>
     </header>
   );
 }
