@@ -54,3 +54,8 @@ DerivedDataCache/
 
 # Godot
 .godot/
+
+# 합주 사이트: 저장된 데이터, 로그인 비밀 값, 빌드 결과
+*.db
+secret.key
+dist/
