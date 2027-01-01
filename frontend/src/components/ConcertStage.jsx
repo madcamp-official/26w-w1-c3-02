@@ -1,6 +1,5 @@
 // 홈의 공연 장면: 무대(stage.svg), 연주하는 다섯 멤버, 관객(crowd.svg)
 // 멤버에 커서를 올리면 파랗게 빛난다. 멤버의 위치와 크기는 style.css에서 정한다.
-import { sessionLabel } from "../sessions.js";
 
 const VIEW = { viewBox: "500 0 440 850", "aria-hidden": true };
 
@@ -547,8 +546,7 @@ export default function ConcertStage() {
       <svg {...VIEW}>
         {ORDER.map((code) => (
           <g key={code} className={`member-label ${code}`}>
-            <rect x="-42" y="20" width="84" height="32" rx="16" />
-            <text y="42">{sessionLabel(code)}</text>
+            <text y="44">{code.toUpperCase()}</text>
           </g>
         ))}
       </svg>

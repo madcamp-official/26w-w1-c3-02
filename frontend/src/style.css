@@ -65,21 +65,16 @@ body:has(.intro) .top-menu nav .button { border-color: transparent; }
 .concert .drum { --c: #4fe08a; --x: 1000px; --y: 690px; --s: 0.98; }
 .concert .bass { --c: #b083ff; --x: 1262px; --y: 738px; --s: 1.06; }
 .member .halo { opacity: 0.7; transition: opacity 0.2s; }
-.member-label rect { fill: rgb(5 5 10 / 0.8); stroke: var(--c); stroke-width: 1.5px; }
-.member-label text { fill: var(--c); font-size: 16px; font-weight: 700; text-anchor: middle; }
+/* 이름 둘레의 검은 테두리는 관객과 겹쳐도 글자가 잘 보이게 한다 */
+.member-label text { fill: var(--c); stroke: #050409; stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; font-size: 25px; font-weight: 900; letter-spacing: 0.1em; text-anchor: middle; }
 .concert .member:hover { --c: #22b8ff; }
 .member:hover .halo { opacity: 1; filter: url(#glow) brightness(1.5); }
 .concert svg:has(.member:hover) .member:not(:hover) { opacity: 0.45; }
-.concert:has(.member.vocal:hover) .member-label.vocal rect,
-.concert:has(.member.guitar:hover) .member-label.guitar rect,
-.concert:has(.member.drum:hover) .member-label.drum rect,
-.concert:has(.member.keyboard:hover) .member-label.keyboard rect,
-.concert:has(.member.bass:hover) .member-label.bass rect { fill: #0b84e8; stroke: #8fdcff; }
 .concert:has(.member.vocal:hover) .member-label.vocal text,
 .concert:has(.member.guitar:hover) .member-label.guitar text,
 .concert:has(.member.drum:hover) .member-label.drum text,
 .concert:has(.member.keyboard:hover) .member-label.keyboard text,
-.concert:has(.member.bass:hover) .member-label.bass text { fill: #ffffff; }
+.concert:has(.member.bass:hover) .member-label.bass text { fill: #22b8ff; }
 @media (max-aspect-ratio: 143/100) {
   .concert .keyboard { --x: 330px; --s: 0.8; }
   .concert .guitar { --x: 520px; --s: 0.85; }
@@ -94,8 +89,7 @@ body:has(.intro) .top-menu nav .button { border-color: transparent; }
   .concert .guitar { --x: 582px; --y: 738px; --s: 0.72; }
   .concert .vocal { --x: 722px; --y: 750px; --s: 0.78; }
   .concert .bass { --x: 858px; --y: 738px; --s: 0.72; }
-  .member-label rect { stroke-width: 2px; }
-  .member-label text { font-size: 20px; }
+  .member-label text { font-size: 27px; letter-spacing: 0.06em; }
 }
 
 /* 입력하는 화면 */
