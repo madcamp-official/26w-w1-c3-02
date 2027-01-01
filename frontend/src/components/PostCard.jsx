@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { applyToSlot, cancelApplication } from "../api.js";
 import { slotLabel } from "../sessions.js";
+import MemberName from "./MemberName.jsx";
 
 export default function PostCard({ post, me, closed, onChange }) {
   const [sending, setSending] = useState(false);
@@ -29,7 +30,7 @@ export default function PostCard({ post, me, closed, onChange }) {
 
   // 자리 안에 보여줄 것: 구한 회원 이름, 지원 취소, 지원하기, 구하는 중
   function slotContent(slot) {
-    if (slot.member) return <span>{slot.member.name}{slot.member.id === me.id && " (나)"}</span>;
+    if (slot.member) return <span><MemberName member={slot.member} />{slot.member.id === me.id && " (나)"}</span>;
     if (slot.my_application_id) {
       return <button type="button" className="button" disabled={sending} onClick={() => send(() => cancelApplication(slot.my_application_id))}>지원 취소</button>;
     }
@@ -43,7 +44,7 @@ export default function PostCard({ post, me, closed, onChange }) {
     <article className={closed ? "post closed" : "post"}>
       <p className="leader">
         <span className="hint">팀장</span>
-        <strong>{post.leader.name}</strong>
+        <MemberName member={post.leader} />
         {post.leader.id === me.id && <span className="my-post">내 글</span>}
       </p>
       <div className="song">
