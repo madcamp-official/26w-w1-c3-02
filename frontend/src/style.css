@@ -80,12 +80,15 @@ textarea { display: block; resize: vertical; }
 .post-list { display: flex; flex-direction: column; gap: 16px; }
 .closed-list { margin-top: 28px; }
 .post { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 20px; padding: 20px; border: 1.5px solid var(--ink); border-radius: 12px; }
-.leader { display: flex; flex-direction: column; text-align: center; }
+.leader { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.my-post { margin-top: 4px; padding: 0 8px; border-radius: 8px; background: var(--ink); color: #ffffff; font-size: 13px; }
 .song { overflow-wrap: anywhere; }
 .song h3 { margin: 0; font-size: 20px; }
 .comment { margin-top: 8px; color: var(--gray); white-space: pre-line; }
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 8px; border-radius: 8px; text-align: center; }
+
+.slot .button { min-height: 36px; padding: 0 10px; border-width: 1px; font-size: 15px; }
 
 /* 악기 색 */
 .slot.vocal, .slot-name.vocal, .dot.vocal { background: var(--vocal); }
@@ -107,5 +110,6 @@ textarea { display: block; resize: vertical; }
   .field > label, .field > .label { padding-top: 0; }
   .list-body, .post { grid-template-columns: 1fr; }
   .leader { flex-direction: row; gap: 8px; }
+  .my-post { margin-top: 0; }
   .slots, .slot-chips { grid-template-columns: repeat(2, 1fr); }
 }

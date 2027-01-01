@@ -8,7 +8,7 @@ from sqlmodel import Session, select
 from auth import get_current_member
 from database import get_db
 from members import member_info
-from models import SESSIONS, Member, Post, Slot
+from models import SESSIONS, Application, Member, Post, Slot
 
 router = APIRouter(prefix="/api")
 
@@ -51,14 +51,18 @@ class PostInput(BaseModel):
 
 # ---------- 화면에 돌려주는 값 ----------
 
-# 글마다 팀장과 자리를 붙여서 돌려준다
-def posts_info(db: Session, posts: list[Post]) -> list[dict]:
+# 글마다 팀장과 자리를 붙여서 돌려준다. me는 지금 로그인한 회원이다.
+def posts_info(db: Session, posts: list[Post], me: Member) -> list[dict]:
     slots = db.exec(select(Slot).where(Slot.post_id.in_([p.id for p in posts]))).all()
     slots = sorted(slots, key=lambda s: (SLOT_ORDER.index(s.session), s.slot_no))
 
     # 글에 나오는 회원의 정보를 한 번씩만 찾아 둔다
     ids = {p.leader_id for p in posts} | {s.member_id for s in slots if s.member_id}
     people = {m.id: member_info(db, m) for m in db.exec(select(Member).where(Member.id.in_(ids))).all()}
+
+    # 내가 지원하고 결과를 기다리는 자리. {자리 번호: 지원 번호}
+    mine = select(Application).where(Application.applicant_id == me.id, Application.status == "pending")
+    my_applications = {a.slot_id: a.id for a in db.exec(mine).all()}
 
     return [
         {
@@ -73,6 +77,7 @@ def posts_info(db: Session, posts: list[Post]) -> list[dict]:
                     "session": slot.session,
                     "slot_no": slot.slot_no,
                     "member": people.get(slot.member_id),  # 구하는 중이면 null
+                    "my_application_id": my_applications.get(slot.id),  # 지원하지 않았으면 null
                 }
                 for slot in slots
                 if slot.post_id == post.id
@@ -99,7 +104,7 @@ def list_posts(
         query = query.where(Post.id.in_(wanted))
 
     result = {"open": [], "closed": []}
-    for post in posts_info(db, db.exec(query).all()):
+    for post in posts_info(db, db.exec(query).all(), me):
         is_open = any(slot["member"] is None for slot in post["slots"])
         result["open" if is_open else "closed"].append(post)
     return result
@@ -124,4 +129,4 @@ def create_post(
     for slot in data.slots:
         db.add(Slot(post_id=post.id, session=slot.session, slot_no=slot.slot_no, member_id=slot.member_id))
     db.commit()  # 글과 자리를 한꺼번에 저장한다
-    return posts_info(db, [post])[0]
+    return posts_info(db, [post], me)[0]

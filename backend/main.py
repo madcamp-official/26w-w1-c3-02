@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
+import applications
 import members
 import posts
 from auth import get_secret_key
@@ -16,3 +17,4 @@ create_tables()
 
 app.include_router(members.router)
 app.include_router(posts.router)
+app.include_router(applications.router)

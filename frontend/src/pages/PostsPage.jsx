@@ -10,13 +10,15 @@ const SORTS = [
   { code: "oldest", label: "오래된순" },
 ];
 
-export default function PostsPage() {
+export default function PostsPage({ me }) {
   const [sort, setSort] = useState("latest");
   const [session, setSession] = useState(""); // 고른 악기. 비어 있으면 전체
   const [posts, setPosts] = useState(null); // { open: [...], closed: [...] }. 받기 전이면 null
   const [error, setError] = useState("");
+  const [reloads, setReloads] = useState(0); // 1씩 늘리면 목록을 다시 받는다
+  const reload = () => setReloads((n) => n + 1);
 
-  // 화면을 열 때, 그리고 정렬이나 악기를 바꿀 때마다 목록을 다시 받는다
+  // 화면을 열 때, 그리고 정렬이나 악기를 바꾸거나 지원할 때마다 목록을 다시 받는다
   useEffect(() => {
     let old = false; // 그 사이 다른 것을 골랐으면 늦게 온 답은 버린다
     getPosts(sort, session)
@@ -27,7 +29,7 @@ export default function PostsPage() {
       })
       .catch((e) => !old && setError(e.message));
     return () => { old = true; };
-  }, [sort, session]);
+  }, [sort, session, reloads]);
 
   return (
     <>
@@ -58,14 +60,14 @@ export default function PostsPage() {
         <div className="post-list">
           {error && <p className="error" role="alert">{error}</p>}
           {posts?.open.length === 0 && <p className="notice">구인 중인 글이 없어요.</p>}
-          {posts?.open.map((post) => <PostCard key={post.id} post={post} />)}
+          {posts?.open.map((post) => <PostCard key={post.id} post={post} me={me} onChange={reload} />)}
         </div>
       </div>
 
       {posts?.closed.length > 0 && (
         <section className="post-list line-above closed-list">
           <h2>구인 완료</h2>
-          {posts.closed.map((post) => <PostCard key={post.id} post={post} closed />)}
+          {posts.closed.map((post) => <PostCard key={post.id} post={post} me={me} closed />)}
         </section>
       )}
     </>

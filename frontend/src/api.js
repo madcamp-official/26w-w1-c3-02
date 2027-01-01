@@ -33,3 +33,5 @@ export const getMe = () => request("GET", "/api/me");
 export const getMembers = () => request("GET", "/api/members");
 export const getPosts = (sort, session) => request("GET", `/api/posts?sort=${sort}${session ? `&session=${session}` : ""}`);
 export const createPost = (values) => request("POST", "/api/posts", values);
+export const applyToSlot = (slotId) => request("POST", `/api/slots/${slotId}/applications`);
+export const cancelApplication = (id) => request("DELETE", `/api/applications/${id}`);
