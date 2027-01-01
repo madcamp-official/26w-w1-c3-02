@@ -41,7 +41,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage onLogin={setMe} />} />
           <Route path="/posts" element={needLogin(<PostsPage me={me} />)} />
           <Route path="/posts/new" element={needLogin(<NewPostPage me={me} />)} />
-          <Route path="/mypage" element={needLogin(<MyPage />)} />
+          <Route path="/mypage" element={needLogin(<MyPage me={me} onChange={setMe} />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

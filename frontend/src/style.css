@@ -113,3 +113,25 @@ textarea { display: block; resize: vertical; }
   .my-post { margin-top: 0; }
   .slots, .slot-chips { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 마이페이지 */
+.my-page { display: flex; flex-direction: column; gap: 28px; }
+.my-section { display: flex; flex-direction: column; gap: 14px; }
+.button.small { min-width: 0; min-height: 40px; padding: 0 14px; }
+.danger { border-color: var(--red); color: var(--red); }
+.info { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.info-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
+.info-row dt { padding-top: 8px; color: var(--gray); }
+.info-row dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; margin: 0; overflow-wrap: anywhere; }
+.my-session { padding: 4px 12px; }
+.edit-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.edit-form input { flex: 1 1 260px; min-width: 0; }
+.edit-form .error { width: 100%; }
+.my-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.my-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 8px; overflow-wrap: anywhere; }
+.my-list li > p { min-width: 0; }
+.my-list li > .button, .ask { margin-left: auto; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+@media (max-width: 560px) {
+  .info-row { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+}
