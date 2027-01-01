@@ -21,12 +21,13 @@ export default function MemberName({ member, focusable = true }) {
   const open = () => setPlace(findPlace(nameRef.current.getBoundingClientRect()));
   const close = () => setPlace(null);
 
-  // 스크롤하면 이름이 움직이므로 블록도 따라가게 한다
+  // 스크롤하면 이름이 움직이므로 블록도 따라가게 한다. 이름이 커서에서 벗어났으면 닫는다
   const isOpen = place !== null;
   useEffect(() => {
     if (!isOpen) return;
-    window.addEventListener("scroll", open, true);
-    return () => window.removeEventListener("scroll", open, true);
+    const follow = () => (nameRef.current.matches(":hover, :focus-within") ? open() : close());
+    window.addEventListener("scroll", follow, true);
+    return () => window.removeEventListener("scroll", follow, true);
   }, [isOpen]);
 
   return (
