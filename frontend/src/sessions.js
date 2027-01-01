@@ -6,3 +6,20 @@ export const SESSIONS = [
   { code: "keyboard", label: "건반" },
   { code: "bass", label: "베이스" },
 ];
+
+// 코드를 한글 이름으로 바꾼다. 예: "drum" → "드럼"
+export const sessionLabel = (code) => SESSIONS.find((s) => s.code === code).label;
+
+// 구인 글에 넣을 수 있는 자리 6개. 기타만 두 자리다.
+export const SLOTS = [
+  { session: "guitar", slot_no: 1 },
+  { session: "guitar", slot_no: 2 },
+  { session: "drum", slot_no: 1 },
+  { session: "keyboard", slot_no: 1 },
+  { session: "bass", slot_no: 1 },
+  { session: "vocal", slot_no: 1 },
+];
+
+// 자리 이름. 예: "기타 1", "드럼"
+export const slotLabel = ({ session, slot_no }) =>
+  session === "guitar" ? `기타 ${slot_no}` : sessionLabel(session);

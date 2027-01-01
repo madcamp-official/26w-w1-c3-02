@@ -30,3 +30,6 @@ export const signup = (values) => request("POST", "/api/signup", values);
 export const login = (email, password) => request("POST", "/api/login", { email, password });
 export const logout = () => request("POST", "/api/logout");
 export const getMe = () => request("GET", "/api/me");
+export const getMembers = () => request("GET", "/api/members");
+export const getPosts = (sort, session) => request("GET", `/api/posts?sort=${sort}${session ? `&session=${session}` : ""}`);
+export const createPost = (values) => request("POST", "/api/posts", values);

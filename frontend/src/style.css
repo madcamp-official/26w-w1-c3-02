@@ -57,8 +57,55 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .chip[aria-pressed="true"].keyboard { background: var(--keyboard); }
 .chip[aria-pressed="true"].bass { background: var(--bass); }
 
+/* 구인 글 등록 */
+select, textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--ink); border-radius: 8px; background: #ffffff; color: var(--ink); font: inherit; }
+select { height: 48px; }
+textarea { display: block; resize: vertical; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.slot-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.people { display: flex; flex-direction: column; gap: 10px; }
+.people label { display: grid; grid-template-columns: 90px 1fr; gap: 12px; }
+.slot-name { display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; }
+
+/* 구인 글 목록 */
+.list-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 16px; }
+.list-head .main-button { min-width: 0; min-height: 48px; }
+.list-body { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: start; gap: 20px; }
+.filters { overflow: hidden; border: 1.5px solid var(--ink); border-radius: 8px; }
+.filters p { padding: 10px 14px 4px; border-top: 1px solid #cccccc; }
+.filters button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: #ffffff; color: var(--ink); font: inherit; cursor: pointer; }
+.filters button:hover { background: #f7f7f7; }
+.filters button[aria-pressed="true"] { background: #ececec; font-weight: 700; }
+.dot { width: 16px; height: 16px; border: 1px solid var(--gray); border-radius: 4px; }
+.post-list { display: flex; flex-direction: column; gap: 16px; }
+.closed-list { margin-top: 28px; }
+.post { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 20px; padding: 20px; border: 1.5px solid var(--ink); border-radius: 12px; }
+.leader { display: flex; flex-direction: column; text-align: center; }
+.song { overflow-wrap: anywhere; }
+.song h3 { margin: 0; font-size: 20px; }
+.comment { margin-top: 8px; color: var(--gray); white-space: pre-line; }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 8px; border-radius: 8px; text-align: center; }
+
+/* 악기 색 */
+.slot.vocal, .slot-name.vocal, .dot.vocal { background: var(--vocal); }
+.slot.guitar, .slot-name.guitar, .dot.guitar { background: var(--guitar); }
+.slot.drum, .slot-name.drum, .dot.drum { background: var(--drum); }
+.slot.keyboard, .slot-name.keyboard, .dot.keyboard { background: var(--keyboard); }
+.slot.bass, .slot-name.bass, .dot.bass { background: var(--bass); }
+
+/* 이미 구한 자리는 흐린 회색 */
+.slot.filled { background: #f2f2f2; }
+
+/* 구인 완료 글은 회색 */
+.post.closed { border-color: #999999; background: #ececec; }
+.post.closed .slot { background: #dcdcdc; }
+
 /* 휴대폰처럼 좁은 화면 */
 @media (max-width: 560px) {
   .field { grid-template-columns: 1fr; }
   .field > label, .field > .label { padding-top: 0; }
+  .list-body, .post { grid-template-columns: 1fr; }
+  .leader { flex-direction: row; gap: 8px; }
+  .slots, .slot-chips { grid-template-columns: repeat(2, 1fr); }
 }

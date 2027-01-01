@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 import members
+import posts
 from auth import get_secret_key
 from database import create_tables
 
@@ -14,3 +15,4 @@ app.add_middleware(SessionMiddleware, secret_key=get_secret_key(), max_age=60 * 
 create_tables()
 
 app.include_router(members.router)
+app.include_router(posts.router)
