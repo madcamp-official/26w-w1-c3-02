@@ -70,11 +70,6 @@ body:has(.intro) .top-menu nav .button { border-color: transparent; }
 .concert .member:hover { --c: #22b8ff; }
 .member:hover .halo { opacity: 1; filter: url(#glow) brightness(1.5); }
 .concert svg:has(.member:hover) .member:not(:hover) { opacity: 0.45; }
-.concert:has(.member.vocal:hover) .member-label.vocal text,
-.concert:has(.member.guitar:hover) .member-label.guitar text,
-.concert:has(.member.drum:hover) .member-label.drum text,
-.concert:has(.member.keyboard:hover) .member-label.keyboard text,
-.concert:has(.member.bass:hover) .member-label.bass text { fill: #22b8ff; }
 @media (max-aspect-ratio: 143/100) {
   .concert .keyboard { --x: 330px; --s: 0.8; }
   .concert .guitar { --x: 520px; --s: 0.85; }
