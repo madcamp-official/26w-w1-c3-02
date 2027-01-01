@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { getMe } from "./api.js";
+import { BandShapes } from "./components/BandMember.jsx";
 import TopMenu from "./components/TopMenu.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -32,6 +33,8 @@ export default function App() {
 
   return (
     <>
+      <BandShapes />
+      <img src="/stage.svg" alt="" className="stage-light" />
       <TopMenu me={me} />
       <main>
         {error && <p className="error center" role="alert">{error}</p>}

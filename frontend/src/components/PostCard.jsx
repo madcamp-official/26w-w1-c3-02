@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { applyToSlot, cancelApplication } from "../api.js";
 import { slotLabel } from "../sessions.js";
+import BandMember from "./BandMember.jsx";
 import MemberName from "./MemberName.jsx";
 
 export default function PostCard({ post, me, closed, onChange }) {
@@ -55,6 +56,8 @@ export default function PostCard({ post, me, closed, onChange }) {
       <ul className="slots">
         {post.slots.map((slot) => (
           <li key={slot.id} className={`slot ${slot.session} ${slot.member ? "filled" : ""}`}>
+            {/* 구하는 자리는 조명이 켜진 멤버, 구한 자리는 불이 꺼진 멤버 */}
+            <svg viewBox="-130 -360 260 372" aria-hidden="true"><BandMember code={slot.session} /></svg>
             <strong>{slotLabel(slot)}</strong>
             {slotContent(slot)}
           </li>
