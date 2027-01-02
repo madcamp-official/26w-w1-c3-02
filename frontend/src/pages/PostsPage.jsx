@@ -13,10 +13,13 @@ const SORTS = [
 // 띄어쓰기와 영어 대소문자가 달라도 찾을 수 있게 맞춘다
 const simplify = (text) => text.replace(/\s/g, "").toLowerCase();
 
-// 검색한 말이 곡, 가수, 팀장, 참여자 이름 중 하나에 들어 있는 글인지. 일부만 적어도 찾는다.
+// 검색한 말이 곡, 가수(다른 표기도), 팀장, 참여자 이름 중 하나에 들어 있는 글인지. 일부만 적어도 찾는다.
 function isFound(post, word) {
-  const names = [post.song, post.artist, post.leader.name, ...post.slots.map((slot) => slot.member?.name ?? "")];
-  return names.some((name) => simplify(name).includes(simplify(word)));
+  const names = [
+    post.song, post.song_alias, post.artist, post.artist_alias,
+    post.leader.name, ...post.slots.map((slot) => slot.member?.name),
+  ];
+  return names.some((name) => name && simplify(name).includes(simplify(word)));
 }
 
 export default function PostsPage({ me }) {

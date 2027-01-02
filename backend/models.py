@@ -40,6 +40,9 @@ class Post(SQLModel, table=True):
     leader_id: int = Field(foreign_key="member.id")
     song: str = Field(max_length=50)
     artist: str = Field(max_length=50)
+    # 검색할 때만 쓰는 다른 표기. 예: 크립 / 라디오헤드
+    song_alias: str | None = Field(default=None, max_length=100)
+    artist_alias: str | None = Field(default=None, max_length=100)
     comment: str | None = Field(default=None, max_length=200)
     created_at: datetime = Field(default_factory=now, sa_type=DateTime(timezone=True))
 

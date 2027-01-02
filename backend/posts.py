@@ -19,6 +19,7 @@ SLOT_ORDER = ("guitar", "keyboard", "drum", "bass", "vocal")
 # ---------- 화면이 보내는 값과 조건 ----------
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+Alias = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100), AfterValidator(lambda a: a or None)]
 Comment = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200), AfterValidator(lambda c: c or None)]
 
 
@@ -31,6 +32,8 @@ class SlotInput(BaseModel):
 class PostInput(BaseModel):
     song: ShortText
     artist: ShortText
+    song_alias: Alias | None = None  # 곡과 가수의 다른 표기. 검색할 때 쓴다
+    artist_alias: Alias | None = None
     comment: Comment | None = None
     slots: list[SlotInput] = Field(min_length=1)
 
@@ -69,6 +72,8 @@ def posts_info(db: Session, posts: list[Post], me: Member) -> list[dict]:
             "id": post.id,
             "song": post.song,
             "artist": post.artist,
+            "song_alias": post.song_alias,  # 적지 않았으면 null
+            "artist_alias": post.artist_alias,
             "comment": post.comment,
             "leader": people[post.leader_id],
             "slots": [
@@ -123,7 +128,14 @@ def create_post(
         if slot.member_id is not None and db.get(Member, slot.member_id) is None:
             raise HTTPException(422, "없는 회원을 골랐습니다")
 
-    post = Post(leader_id=me.id, song=data.song, artist=data.artist, comment=data.comment)
+    post = Post(
+        leader_id=me.id,
+        song=data.song,
+        artist=data.artist,
+        song_alias=data.song_alias,
+        artist_alias=data.artist_alias,
+        comment=data.comment,
+    )
     db.add(post)
     db.flush()  # 글 번호(post.id)를 먼저 받는다
     for slot in data.slots:
