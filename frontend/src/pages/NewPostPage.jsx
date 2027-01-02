@@ -76,7 +76,7 @@ export default function NewPostPage({ me }) {
     <form className="form" onSubmit={handleSubmit} onChange={(e) => clearError(e.target.name)} noValidate>
       <h1>세션 구인 글 등록</h1>
       <Field label="곡 이름" name="song" hint="필수" error={errors.song} maxLength={50} />
-      <Field label="곡 다른 표기" name="song_alias" placeholder="예: 크립" hint="선택, 검색할 때 이 이름으로도 찾을 수 있어요" maxLength={100} />
+      <Field label="곡 다른 표기" name="song_alias" hint="선택, 검색할 때 이 이름으로도 찾을 수 있어요" maxLength={100} />
       <Field label="가수 이름" name="artist" hint="필수" error={errors.artist} maxLength={50} />
       <Field label="가수 다른 표기" name="artist_alias" placeholder="예: 라디오헤드" hint="선택, 검색할 때 이 이름으로도 찾을 수 있어요" maxLength={100} />
 
