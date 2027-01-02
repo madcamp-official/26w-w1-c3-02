@@ -5,7 +5,7 @@ from sqlmodel import Session, select
 
 from auth import get_current_member
 from database import get_db
-from models import Application, Member, Post, Slot
+from models import Application, Member, Post, Slot, Unread
 
 router = APIRouter(prefix="/api")
 
@@ -16,7 +16,8 @@ def apply(slot_id: int, db: Session = Depends(get_db), me: Member = Depends(get_
     slot = db.get(Slot, slot_id)
     if slot is None:
         raise HTTPException(404, "없는 글입니다")
-    if db.get(Post, slot.post_id).leader_id == me.id:
+    leader_id = db.get(Post, slot.post_id).leader_id
+    if leader_id == me.id:
         raise HTTPException(403, "내가 올린 글에는 지원할 수 없습니다")
     if slot.member_id is not None:
         raise HTTPException(409, "이미 구해진 자리입니다")
@@ -36,6 +37,8 @@ def apply(slot_id: int, db: Session = Depends(get_db), me: Member = Depends(get_
     application = Application(slot_id=slot_id, applicant_id=me.id)  # 상태는 '대기'로 시작한다
     try:
         db.add(application)
+        db.flush()  # DB에 먼저 보내서 지원 번호를 받는다
+        db.add(Unread(member_id=leader_id, application_id=application.id))
         db.commit()
     except IntegrityError:  # 버튼을 빠르게 두 번 눌러 같은 지원이 동시에 들어왔다
         db.rollback()

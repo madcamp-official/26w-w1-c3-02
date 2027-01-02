@@ -45,9 +45,12 @@ p { margin: 0; }
 .top-menu .button { background: none; }
 .top-buttons { display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: auto; }
 .top-buttons .button { flex-shrink: 0; }
-.my-name { min-width: 0; overflow-wrap: anywhere; padding: 10px 4px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.my-name { position: relative; min-width: 0; overflow-wrap: anywhere; padding: 10px 4px; color: var(--ink); font-weight: 700; text-decoration: none; }
 .my-name:hover, .my-name:focus-visible { text-decoration: underline 2px; text-underline-offset: 4px; }
 .my-name.active { text-decoration: underline #22b8ff 3px; text-underline-offset: 4px; }
+/* 아직 보지 않은 알림의 개수. 이름 오른쪽 위에 겹쳐 놓는다. 세 글자(99+)면 옆으로 길어진다 */
+.count { position: absolute; top: -1px; left: calc(100% - 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #d92d20; color: #ffffff; font-size: 12px; line-height: 20px; text-align: center; white-space: nowrap; }
+.my-name:has(.count) { margin-right: 16px; }
 .logo img { display: block; width: min(119px, 26vw); }
 nav { display: flex; gap: 20px; }
 nav .button, nav .button:hover { padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--gray); }

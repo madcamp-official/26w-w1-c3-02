@@ -4,7 +4,7 @@ import { Link, NavLink } from "react-router";
 import { logout } from "../api.js";
 import Popup from "./Popup.jsx";
 
-export default function TopMenu({ me }) {
+export default function TopMenu({ me, unread }) {
   const [error, setError] = useState("");
 
   async function handleLogout() {
@@ -26,7 +26,10 @@ export default function TopMenu({ me }) {
       <div className="top-buttons">
         {me ? (
           <>
-            <NavLink to="/mypage" className="my-name">{me.name}님</NavLink>
+            <NavLink to="/mypage" className="my-name" aria-label={unread > 0 ? `${me.name}님, 새 알림 ${unread}개` : undefined}>
+              {me.name}님
+              {unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
+            </NavLink>
             <button type="button" className="button" onClick={handleLogout}>로그아웃</button>
           </>
         ) : (

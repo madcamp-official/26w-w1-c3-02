@@ -1,7 +1,7 @@
 // 주소마다 어떤 화면을 보여줄지 정하는 파일
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { getMe } from "./api.js";
+import { clearUnread, getMe, getUnread } from "./api.js";
 import { BandShapes } from "./components/BandMember.jsx";
 import TopMenu from "./components/TopMenu.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -16,8 +16,9 @@ export default function App() {
   const [me, setMe] = useState(null); // 로그인한 회원. 로그인 전이면 null
   const [checking, setChecking] = useState(true); // 로그인했는지 확인하는 중인지
   const [expired, setExpired] = useState(false); // 오래 쓰지 않아서 로그아웃됐는지
+  const [unread, setUnread] = useState(0); // 아직 보지 않은 알림과 새 지원의 개수. 이름 옆 빨간 원에 적는다
   const [error, setError] = useState("");
-  const { pathname, search } = useLocation(); // 지금 주소
+  const { pathname, search, key } = useLocation(); // 지금 주소. key는 메뉴를 누를 때마다 바뀐다
 
   // 사이트를 열면 로그인한 상태인지 서버에 한 번 물어본다
   useEffect(() => {
@@ -40,6 +41,29 @@ export default function App() {
     return () => window.removeEventListener("need-login", end);
   }, [me]);
 
+  // 다른 화면으로 옮기거나 이 탭으로 돌아올 때 개수를 새로 센다. 마이페이지를 열면 모두 본 것이 된다.
+  // 시간마다 물어보면 쓰지 않아도 로그인이 계속 이어져서 그렇게 하지 않는다.
+  const myId = me?.id;
+  useEffect(() => {
+    if (!myId) return setUnread(0);
+    let left = false; // 답을 기다리는 사이에 다른 화면으로 옮겼는지
+    const show = (count) => !left && setUnread(count);
+    const count = () => {
+      if (!document.hidden) getUnread().then((data) => show(data.count)).catch(() => show(0)); // 못 세면 숨긴다
+    };
+    if (pathname === "/mypage") {
+      setUnread(0);
+      clearUnread().catch(() => {}); // 실패하면 다른 화면으로 옮길 때 숫자가 다시 나온다
+    } else {
+      count();
+    }
+    document.addEventListener("visibilitychange", count);
+    return () => {
+      left = true;
+      document.removeEventListener("visibilitychange", count);
+    };
+  }, [myId, pathname, key]);
+
   if (checking) return null;
 
   const notice = expired ? "로그인이 끝났어요. 다시 로그인해 주세요." : undefined;
@@ -51,7 +75,7 @@ export default function App() {
     <>
       <BandShapes />
       <img src="/stage.svg" alt="" className="stage-light" />
-      <TopMenu me={me} />
+      <TopMenu me={me} unread={unread} />
       <main>
         {error && <p className="error center" role="alert">{error}</p>}
         <Routes>

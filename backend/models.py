@@ -119,3 +119,14 @@ class Notification(SQLModel, table=True):
     artist: str = Field(max_length=50)
     leader_id: int = Field(foreign_key="member.id")
     created_at: datetime = Field(default_factory=now, sa_type=DateTime(timezone=True))
+
+
+# 아직 보지 않은 알림과, 내 글에 온 새 지원. 상단 메뉴의 빨간 숫자에 쓰고, 마이페이지를 열면 지운다.
+# 알림이나 지원이 지워지면 여기서도 함께 지워진다.
+class Unread(SQLModel, table=True):
+    __table_args__ = (CheckConstraint("(notification_id IS NULL) <> (application_id IS NULL)"),)  # 둘 중 하나만
+
+    id: int | None = Field(default=None, primary_key=True)
+    member_id: int = Field(foreign_key="member.id", ondelete="CASCADE", index=True)
+    notification_id: int | None = Field(default=None, foreign_key="notification.id", ondelete="CASCADE")
+    application_id: int | None = Field(default=None, foreign_key="application.id", ondelete="CASCADE")

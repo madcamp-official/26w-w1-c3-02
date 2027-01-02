@@ -66,5 +66,7 @@ export const rejectApplication = (id) => request("POST", `/api/applications/${id
 export const deleteDecision = (id) => request("DELETE", `/api/me/decisions/${id}`);
 export const removeMember = (slotId) => request("DELETE", `/api/slots/${slotId}/member`);
 export const getMyApplications = () => request("GET", "/api/me/applications");
+export const getUnread = () => request("GET", "/api/me/unread");
+export const clearUnread = () => request("DELETE", "/api/me/unread");
 export const getMyNotifications = () => request("GET", "/api/me/notifications");
 export const deleteNotification = (id) => request("DELETE", `/api/notifications/${id}`);

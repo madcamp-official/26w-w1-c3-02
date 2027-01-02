@@ -1,4 +1,6 @@
 // 6. 마이페이지
+import { Fragment } from "react";
+import { useLocation } from "react-router";
 import { updateMe } from "../api.js";
 import EditableRow from "../components/EditableRow.jsx";
 import MyApplications from "../components/MyApplications.jsx";
@@ -13,6 +15,7 @@ const findMessageError = (text) => (text.length > 200 ? "200자까지 적을 수
 
 // onChange: 고친 내 정보를 App에 알려서 다른 화면에 다녀와도 그대로 보이게 한다
 export default function MyPage({ me, onChange }) {
+  const { key } = useLocation(); // 마이페이지에서 내 이름을 다시 누르면 바뀐다. 그때 아래 목록들을 새로 받는다
   const save = async (values) => onChange(await updateMe(values));
 
   return (
@@ -40,9 +43,11 @@ export default function MyPage({ me, onChange }) {
         </dl>
       </section>
 
-      <MyPosts me={me} />
-      <MyApplications />
-      <MyNotifications />
+      <Fragment key={key}>
+        <MyPosts me={me} />
+        <MyApplications />
+        <MyNotifications />
+      </Fragment>
     </div>
   );
 }

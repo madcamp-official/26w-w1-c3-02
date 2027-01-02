@@ -3,13 +3,13 @@
 from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import delete, update
+from sqlalchemy import delete, func, update
 from sqlmodel import Session, select
 
 from auth import get_current_member
 from database import get_db
 from members import member_info
-from models import Application, Member, Notification, Post, Slot
+from models import Application, Member, Notification, Post, Slot, Unread
 from posts import posts_info
 
 router = APIRouter(prefix="/api")
@@ -96,7 +96,10 @@ def decide(db: Session, application: Application, status: str):
 
 # 알림을 하나 만든다. 글이 지워져도 남도록 곡과 가수를 따로 적는다.
 def add_notification(db: Session, member_id: int, type: str, post: Post):
-    db.add(Notification(member_id=member_id, type=type, song=post.song, artist=post.artist, leader_id=post.leader_id))
+    notification = Notification(member_id=member_id, type=type, song=post.song, artist=post.artist, leader_id=post.leader_id)
+    db.add(notification)
+    db.flush()  # DB에 먼저 보내서 알림 번호를 받는다
+    db.add(Unread(member_id=member_id, notification_id=notification.id))
 
 
 # A-12 수락. 아래 변화를 한꺼번에 저장하고, 중간에 실패하면 모두 취소된다.
@@ -240,4 +243,19 @@ def delete_notification(notification_id: int, db: Session = Depends(get_db), me:
     if notification is None or notification.member_id != me.id:
         raise HTTPException(404, "없는 알림입니다")
     db.delete(notification)
+    db.commit()
+
+
+# ---------- 아직 보지 않은 것 ----------
+
+# 아직 보지 않은 알림과 내 글에 온 새 지원의 개수
+@router.get("/me/unread")
+def count_unread(db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
+    return {"count": db.exec(select(func.count()).select_from(Unread).where(Unread.member_id == me.id)).one()}
+
+
+# 모두 본 것으로 바꾼다. 알림과 지원은 그대로 남는다.
+@router.delete("/me/unread", status_code=204)
+def clear_unread(db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
+    db.exec(delete(Unread).where(Unread.member_id == me.id))
     db.commit()
