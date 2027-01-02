@@ -123,6 +123,7 @@ textarea { display: block; resize: vertical; }
 .chip:disabled { opacity: 0.4; cursor: default; }
 .genre-chip { min-height: 42px; padding: 0 16px; }
 .genre-chip[aria-pressed="true"] { border-color: #ffffff; background: #ffffff; color: #111111; }
+.genre-other { flex: 0 0 100%; max-width: 300px; height: 42px; }
 .slot-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .people { display: flex; flex-direction: column; gap: 10px; }
 .people label { display: grid; grid-template-columns: 90px 1fr; gap: 12px; }
@@ -287,7 +288,7 @@ textarea { display: block; resize: vertical; }
 .member-card > strong { font-size: 16px; }
 .member-card a { color: inherit; }
 .genres { display: flex; flex-wrap: wrap; gap: 4px; }
-.genre { padding: 1px 8px; border: 1px solid #4a4562; border-radius: 999px; color: #c9c5dc; font-size: 13px; white-space: nowrap; }
+.genre { max-width: 100%; padding: 1px 8px; border: 1px solid #4a4562; border-radius: 14px; color: #c9c5dc; font-size: 13px; overflow-wrap: anywhere; }
 .more-genres { position: relative; cursor: default; }
 .all-genres { display: none; position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 230px; padding: 10px; border: 1px solid #4a4562; border-radius: 12px; background: #1b182a; box-shadow: 0 6px 24px rgb(0 0 0 / 0.6); }
 .more-genres:hover .all-genres, .more-genres:focus .all-genres { display: flex; }

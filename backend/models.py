@@ -39,10 +39,14 @@ class MemberSession(SQLModel, table=True):
 # 회원이 좋아하는 장르 (한 회원이 여러 줄)
 class MemberGenre(SQLModel, table=True):
     __tablename__ = "member_genre"
-    __table_args__ = (CheckConstraint(f"genre IN {GENRES}"),)
+    __table_args__ = (
+        CheckConstraint(f"genre IN {GENRES}"),
+        CheckConstraint("other_name IS NULL OR genre = 'etc'"),
+    )
 
     member_id: int = Field(foreign_key="member.id", ondelete="CASCADE", primary_key=True)
     genre: str = Field(max_length=10, primary_key=True)
+    other_name: str | None = Field(default=None, max_length=30)  # '그 외 장르'(etc)일 때 직접 적은 이름
 
 
 # 회원의 연주 영상 (한 회원이 여러 줄). 링크면 url, 올린 파일이면 file_name에 적는다.

@@ -28,6 +28,7 @@ Email = Annotated[str, StringConstraints(
 )]
 Password = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 Message = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200), AfterValidator(lambda m: m or None)]
+GenreOther = Annotated[str, StringConstraints(strip_whitespace=True, max_length=30), AfterValidator(lambda g: g or None)]
 VideoUrl = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500), AfterValidator(check_video_url)]
 
 
@@ -37,6 +38,7 @@ class SignupInput(BaseModel):
     password: Password
     sessions: set[Literal[SESSIONS]] = Field(min_length=1)
     genres: set[Literal[GENRES]] = Field(min_length=1)
+    genre_other: GenreOther | None = None  # '그 외 장르'를 골랐을 때 직접 적은 이름
     message: Message | None = None
     video_url: VideoUrl | None = None
 
@@ -50,6 +52,7 @@ class LoginInput(BaseModel):
 class MyInfoInput(BaseModel):
     message: Message | None = None
     genres: set[Literal[GENRES]] = Field(default=set(), min_length=1)  # 보냈으면 1개 이상이어야 한다
+    genre_other: GenreOther | None = None  # genres와 함께 보낸다
 
 
 # ---------- 화면에 돌려주는 값 ----------
@@ -72,12 +75,14 @@ def my_video_info(video: MemberVideo) -> dict:
 # 이름 블록에 쓰는 회원 정보. 이메일은 넣지 않는다.
 def member_info(db: Session, member: Member) -> dict:
     mine = db.exec(select(MemberSession.session).where(MemberSession.member_id == member.id)).all()
-    likes = db.exec(select(MemberGenre.genre).where(MemberGenre.member_id == member.id)).all()
+    likes = db.exec(select(MemberGenre).where(MemberGenre.member_id == member.id)).all()
+    likes = {like.genre: like.other_name for like in likes}  # 장르 코드: 직접 적은 이름
     return {
         "id": member.id,
         "name": member.name,
         "sessions": [s for s in SESSIONS if s in mine],
         "genres": [g for g in GENRES if g in likes],
+        "genre_other": likes.get("etc"),
         "message": member.message,
         "videos": [video_info(v) for v in get_videos(db, member)],
     }
@@ -85,6 +90,13 @@ def member_info(db: Session, member: Member) -> dict:
 
 def my_info(db: Session, me: Member) -> dict:
     return {**member_info(db, me), "email": me.email, "videos": [my_video_info(v) for v in get_videos(db, me)]}
+
+
+# 고른 장르를 적는다. 직접 적은 이름은 '그 외 장르' 줄에만 넣는다.
+def add_genres(db: Session, member: Member, data: SignupInput | MyInfoInput):
+    for genre in data.genres:
+        other_name = data.genre_other if genre == "etc" else None
+        db.add(MemberGenre(member_id=member.id, genre=genre, other_name=other_name))
 
 
 # ---------- API ----------
@@ -103,8 +115,7 @@ def signup(data: SignupInput, db: Session = Depends(get_db)):
         db.flush()  # 회원 번호(member.id)를 먼저 받는다
         for session in data.sessions:
             db.add(MemberSession(member_id=member.id, session=session))
-        for genre in data.genres:
-            db.add(MemberGenre(member_id=member.id, genre=genre))
+        add_genres(db, member, data)
         if data.video_url:
             db.add(MemberVideo(member_id=member.id, url=data.video_url))
         db.commit()
@@ -148,8 +159,7 @@ def update_me(
         me.message = data.message
     if "genres" in data.model_fields_set:  # 전에 고른 장르를 지우고 새로 적는다
         db.exec(delete(MemberGenre).where(MemberGenre.member_id == me.id))
-        for genre in data.genres:
-            db.add(MemberGenre(member_id=me.id, genre=genre))
+        add_genres(db, me, data)
     db.add(me)
     db.commit()
     return my_info(db, me)

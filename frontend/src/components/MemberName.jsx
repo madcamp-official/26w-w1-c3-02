@@ -50,7 +50,7 @@ export default function MemberName({ member, focusable = true }) {
             <span className="hint">세션</span>
             {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
           </span>
-          <GenreTags genres={member.genres} />
+          <GenreTags genres={member.genres} other={member.genre_other} />
           {member.message && <span><span className="hint">하고 싶은 말</span><br />{member.message}</span>}
           {member.videos.map((video, i) => (
             <a key={video.id} href={video.url} target="_blank" rel="noreferrer">연주 영상{member.videos.length > 1 && ` ${i + 1}`} 보기</a>

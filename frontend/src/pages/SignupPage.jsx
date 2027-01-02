@@ -23,6 +23,7 @@ export default function SignupPage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [genres, setGenres] = useState([]);
+  const [genreOther, setGenreOther] = useState(""); // '그 외 장르'에 직접 적은 이름
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
 
@@ -45,6 +46,7 @@ export default function SignupPage() {
       password: form.get("password"),
       sessions,
       genres,
+      genre_other: genreOther,
       message: text("message"),
       video_url: text("video_url"),
     };
@@ -96,7 +98,12 @@ export default function SignupPage() {
       <div className="field" role="group" aria-labelledby="genres-label">
         <span id="genres-label" className="label">좋아하는 장르</span>
         <div>
-          <GenrePicker picked={genres} onChange={(codes) => { clearError("genres"); setGenres(codes); }} />
+          <GenrePicker
+            picked={genres}
+            onChange={(codes) => { clearError("genres"); setGenres(codes); }}
+            other={genreOther}
+            onOtherChange={setGenreOther}
+          />
           <p className={errors.genres ? "error" : "hint"}>{errors.genres || "필수, 여러 개 선택 가능"}</p>
         </div>
       </div>

@@ -14,4 +14,5 @@ export const GENRES = [
 ];
 
 // 코드를 한글 이름으로 바꾼다. 예: "rock" → "록"
-export const genreLabel = (code) => GENRES.find((g) => g.code === code).label;
+// other: '그 외 장르'에 직접 적은 이름. 적었으면 그 이름을 보여준다
+export const genreLabel = (code, other) => (code === "etc" && other) || GENRES.find((g) => g.code === code).label;

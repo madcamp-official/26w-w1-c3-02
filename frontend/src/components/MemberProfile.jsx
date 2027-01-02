@@ -11,7 +11,7 @@ export default function MemberProfile({ member, session }) {
       <div>
         <div className="profile-head">
           <h3>{member.name}</h3>
-          <GenreTags genres={member.genres} max={3} />
+          <GenreTags genres={member.genres} other={member.genre_other} max={3} />
         </div>
         <p className="member-sessions">
           {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
