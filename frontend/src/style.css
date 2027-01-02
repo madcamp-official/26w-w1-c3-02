@@ -40,6 +40,10 @@ p { margin: 0; }
 .main-button, .main-button:hover { border-color: #ffffff; background: #ffffff; color: #111111; }
 .main-button { align-self: center; min-width: 220px; min-height: 52px; }
 
+/* 로고와 비슷한 글씨체. 사이트에 넣어 두어서(main.jsx) 어느 기기에서나 똑같이 보인다. */
+.logo-font { font-family: "Noto Sans", sans-serif; font-weight: 900; letter-spacing: -0.06em; }
+h1.logo-font { font-size: 34px; }
+
 /* 상단 메뉴 */
 .top-menu { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding: 12px max(24px, calc((100% - 1072px) / 2)); border-bottom: 1px solid rgb(255 255 255 / 0.14); background: #07060e; }
 .top-menu .button { background: none; }
@@ -137,7 +141,7 @@ textarea { display: block; resize: vertical; }
 .slot-name { display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; }
 
 /* 구인 글 목록 */
-.list-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 16px; }
+.list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .list-head .main-button { min-width: 0; min-height: 48px; }
 .list-body { display: flex; flex-direction: column; gap: 20px; }
 .search { max-width: 400px; border-radius: 999px; padding: 0 20px; }

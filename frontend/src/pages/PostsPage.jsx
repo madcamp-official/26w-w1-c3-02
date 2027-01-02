@@ -51,9 +51,8 @@ export default function PostsPage({ me }) {
 
   return (
     <>
-      <h1>세션 구인 글</h1>
       <div className="list-head">
-        <h2>구인 중</h2>
+        <h1 className="logo-font" lang="en">recruiting</h1>
         <Link to="/posts/new" className="button main-button">+ 새로 만들기</Link>
       </div>
 

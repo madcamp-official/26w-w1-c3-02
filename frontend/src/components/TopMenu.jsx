@@ -20,8 +20,8 @@ export default function TopMenu({ me, unread }) {
     <header className="top-menu">
       <Link to="/" className="logo"><img src="/logo.svg" alt="LetsPlay 홈" /></Link>
       <nav aria-label="상단 메뉴">
-        <NavLink to="/posts" className="button">세션 구인 글</NavLink>
-        <NavLink to="/members" className="button">회원 목록</NavLink>
+        <NavLink to="/posts" className="button logo-font" lang="en">recruiting</NavLink>
+        <NavLink to="/members" className="button logo-font" lang="en">members</NavLink>
       </nav>
       <div className="top-buttons">
         {me ? (

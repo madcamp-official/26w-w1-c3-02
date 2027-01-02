@@ -26,7 +26,7 @@ export default function MembersPage() {
 
   return (
     <>
-      <h1>회원 목록</h1>
+      <h1 className="logo-font" lang="en">members</h1>
       <div className="list-body members-body">
         <input type="search" className="search" aria-label="회원 검색" placeholder="이름으로 검색" maxLength={50} value={search} onChange={(e) => setSearch(e.target.value)} />
 

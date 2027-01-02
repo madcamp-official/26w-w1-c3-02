@@ -20,7 +20,7 @@ export default function MyPage({ me, onChange }) {
 
   return (
     <div className="my-page">
-      <h1>마이페이지</h1>
+      <h1 className="logo-font" lang="en">My page</h1>
 
       <section className="my-section">
         <h2>내 정보</h2>
