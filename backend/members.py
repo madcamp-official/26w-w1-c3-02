@@ -9,8 +9,7 @@ from sqlmodel import Session, select
 
 from auth import check_password, get_current_member, hash_password
 from database import get_db
-from models import SESSIONS, Member, MemberSession
-from videos import delete_video
+from models import SESSIONS, Member, MemberSession, MemberVideo
 
 router = APIRouter(prefix="/api")
 
@@ -48,10 +47,24 @@ class LoginInput(BaseModel):
 
 class MyInfoInput(BaseModel):
     message: Message | None = None
-    video_url: VideoUrl | None = None
 
 
 # ---------- 화면에 돌려주는 값 ----------
+
+def get_videos(db: Session, member: Member) -> list[MemberVideo]:
+    return db.exec(select(MemberVideo).where(MemberVideo.member_id == member.id).order_by(MemberVideo.id)).all()
+
+
+# 다른 회원에게도 보여주는 영상 정보. 파일 이름은 넣지 않는다.
+def video_info(video: MemberVideo) -> dict:
+    return {"id": video.id, "url": video.url or f"/api/videos/{video.file_name}"}
+
+
+# 나에게만 보여주는 영상 정보
+def my_video_info(video: MemberVideo) -> dict:
+    kind = "file" if video.file_name else "link"
+    return {**video_info(video), "kind": kind, "title": video.title, "size": video.size}
+
 
 # 이름 블록에 쓰는 회원 정보. 이메일은 넣지 않는다.
 def member_info(db: Session, member: Member) -> dict:
@@ -61,12 +74,12 @@ def member_info(db: Session, member: Member) -> dict:
         "name": member.name,
         "sessions": [s for s in SESSIONS if s in mine],
         "message": member.message,
-        "video_url": member.video_url,
+        "videos": [video_info(v) for v in get_videos(db, member)],
     }
 
 
 def my_info(db: Session, me: Member) -> dict:
-    return {**member_info(db, me), "email": me.email}
+    return {**member_info(db, me), "email": me.email, "videos": [my_video_info(v) for v in get_videos(db, me)]}
 
 
 # ---------- API ----------
@@ -79,13 +92,14 @@ def signup(data: SignupInput, db: Session = Depends(get_db)):
         email=data.email,
         password_hash=hash_password(data.password),
         message=data.message,
-        video_url=data.video_url,
     )
     try:
         db.add(member)
         db.flush()  # 회원 번호(member.id)를 먼저 받는다
         for session in data.sessions:
             db.add(MemberSession(member_id=member.id, session=session))
+        if data.video_url:
+            db.add(MemberVideo(member_id=member.id, url=data.video_url))
         db.commit()
     except IntegrityError:  # 같은 이메일이 이미 있다
         db.rollback()
@@ -123,13 +137,10 @@ def update_me(
     db: Session = Depends(get_db),
     me: Member = Depends(get_current_member),
 ):
-    old_video = me.video_url
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(me, field, value)
     db.add(me)
     db.commit()
-    if me.video_url != old_video:
-        delete_video(old_video)  # 올렸던 파일이면 지운다
     return my_info(db, me)
 
 

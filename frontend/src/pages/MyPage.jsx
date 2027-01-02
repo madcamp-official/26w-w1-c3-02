@@ -4,7 +4,7 @@ import EditableRow from "../components/EditableRow.jsx";
 import MyApplications from "../components/MyApplications.jsx";
 import MyNotifications from "../components/MyNotifications.jsx";
 import MyPosts from "../components/MyPosts.jsx";
-import VideoRow from "../components/VideoRow.jsx";
+import MyVideos from "../components/MyVideos.jsx";
 import { sessionLabel } from "../sessions.js";
 
 // 회원가입과 같은 조건
@@ -34,7 +34,7 @@ export default function MyPage({ me, onChange }) {
           <EditableRow label="하고 싶은 말" value={me.message} maxLength={200} findError={findMessageError} onSave={(message) => save({ message })}>
             {me.message ? <span>{me.message}</span> : <span className="hint">아직 적지 않았어요</span>}
           </EditableRow>
-          <VideoRow me={me} onChange={onChange} />
+          <MyVideos videos={me.videos} onChange={(change) => onChange((old) => ({ ...old, videos: change(old.videos) }))} />
         </dl>
       </section>
 

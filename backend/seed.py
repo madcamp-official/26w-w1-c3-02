@@ -5,7 +5,7 @@ from sqlmodel import Session, select
 
 from auth import hash_password
 from database import create_tables, engine
-from models import Member, MemberSession
+from models import Member, MemberSession, MemberVideo
 
 PASSWORD = "123456"  # 가짜 회원 모두 같은 비밀번호
 
@@ -42,13 +42,13 @@ def add_members():
             if db.exec(select(Member).where(Member.email == email)).first():
                 print(f"건너뜀: {name} (이미 있음)")
                 continue
-            member = Member(
-                name=name, email=email, password_hash=hash_password(PASSWORD), message=message, video_url=video_url,
-            )
+            member = Member(name=name, email=email, password_hash=hash_password(PASSWORD), message=message)
             db.add(member)
             db.flush()  # 회원 번호(member.id)를 먼저 받는다
             for session in sessions:
                 db.add(MemberSession(member_id=member.id, session=session))
+            if video_url:
+                db.add(MemberVideo(member_id=member.id, url=video_url))
             print(f"추가함: {name}")
         db.commit()
 

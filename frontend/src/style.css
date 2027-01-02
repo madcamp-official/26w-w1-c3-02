@@ -214,7 +214,7 @@ textarea { display: block; resize: vertical; }
 .profile { --c: var(--deep); display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 164px; padding: 20px 16px 20px 12px; border: 1px solid #2b2840; border-radius: 16px; background: var(--card); overflow-wrap: anywhere; }
 .profile svg { width: 84px; height: 116px; }
 .profile h3 { margin: 0 0 8px; font-size: 20px; }
-.profile .button { margin-top: 12px; }
+.profile-videos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 @media (max-width: 1060px) {
   .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -255,8 +255,13 @@ textarea { display: block; resize: vertical; }
 .edit-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
 .edit-form input { flex: 1 1 260px; min-width: 0; }
 .edit-form .error { width: 100%; }
-.video-help { width: 100%; }
-.info-row progress { flex: 1 1 160px; max-width: 320px; height: 10px; accent-color: #22b8ff; }
+.info-row .full { width: 100%; }
+.my-videos { width: 100%; gap: 8px; }
+.my-videos li { padding: 6px 12px; }
+.my-videos .button { margin-left: auto; }
+.uploading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; }
+.uploading progress { flex: 1 1 160px; height: 10px; accent-color: #22b8ff; }
+.uploading .hint { width: 100%; }
 .my-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .my-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-radius: 12px; background: var(--inner); overflow-wrap: anywhere; }
 .my-list li > p { min-width: 0; }

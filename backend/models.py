@@ -2,7 +2,7 @@
 # DB 스키마 문서와 똑같이 맞춘다.
 from datetime import datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, Index, UniqueConstraint, text
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, UniqueConstraint, text
 from sqlmodel import Field, SQLModel
 
 # 세션 이름. DB에는 영어로 저장하고 화면에서 한글로 바꾼다.
@@ -21,7 +21,6 @@ class Member(SQLModel, table=True):
     email: str = Field(max_length=254, unique=True)
     password_hash: str = Field(max_length=255)
     message: str | None = Field(default=None, max_length=200)
-    video_url: str | None = Field(default=None, max_length=500)
     created_at: datetime = Field(default_factory=now, sa_type=DateTime(timezone=True))
 
 
@@ -32,6 +31,20 @@ class MemberSession(SQLModel, table=True):
 
     member_id: int = Field(foreign_key="member.id", ondelete="CASCADE", primary_key=True)
     session: str = Field(max_length=10, primary_key=True)
+
+
+# 회원의 연주 영상 (한 회원이 여러 줄). 링크면 url, 올린 파일이면 file_name에 적는다.
+class MemberVideo(SQLModel, table=True):
+    __tablename__ = "member_video"
+    __table_args__ = (CheckConstraint("(url IS NULL) <> (file_name IS NULL)"),)  # 둘 중 하나만
+
+    id: int | None = Field(default=None, primary_key=True)
+    member_id: int = Field(foreign_key="member.id", ondelete="CASCADE")
+    url: str | None = Field(default=None, max_length=500)
+    file_name: str | None = Field(default=None, max_length=50)  # uploads 폴더에 저장한 이름
+    title: str | None = Field(default=None, max_length=100)  # 올린 사람의 파일 이름
+    size: int | None = Field(default=None, sa_type=BigInteger)  # 파일 크기(바이트)
+    created_at: datetime = Field(default_factory=now, sa_type=DateTime(timezone=True))
 
 
 # 구인 글 (글 하나에 곡 하나)

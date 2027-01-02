@@ -13,7 +13,13 @@ export default function MemberProfile({ member, session }) {
           {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
         </p>
         {member.message && <p className="comment">{member.message}</p>}
-        {member.video_url && <a href={member.video_url} target="_blank" rel="noreferrer" className="button small">연주 영상</a>}
+        {member.videos.length > 0 && (
+          <p className="profile-videos">
+            {member.videos.map((video, i) => (
+              <a key={video.id} href={video.url} target="_blank" rel="noreferrer" className="button small">연주 영상{member.videos.length > 1 && ` ${i + 1}`}</a>
+            ))}
+          </p>
+        )}
       </div>
     </li>
   );

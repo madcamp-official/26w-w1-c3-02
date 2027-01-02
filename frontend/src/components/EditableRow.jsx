@@ -2,8 +2,7 @@
 import { useState } from "react";
 
 // findError: 조건에 맞지 않으면 이유를, 맞으면 ""를 돌려주는 함수. children: 고치기 전에 보여줄 내용
-// editLabel: 고치기 버튼의 글자, after: 그 버튼 뒤에 보여줄 것
-export default function EditableRow({ label, editLabel = "수정", value, findError, onSave, children, after, ...inputProps }) {
+export default function EditableRow({ label, value, findError, onSave, children, ...inputProps }) {
   const [text, setText] = useState(null); // 고치는 중인 글자. 고치는 중이 아니면 null
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -36,8 +35,7 @@ export default function EditableRow({ label, editLabel = "수정", value, findEr
         <dt>{label}</dt>
         <dd>
           {children}
-          <button type="button" className="button small" aria-label={`${label} ${editLabel}`} onClick={() => setText(value ?? "")}>{editLabel}</button>
-          {after}
+          <button type="button" className="button small" aria-label={`${label} 수정`} onClick={() => setText(value ?? "")}>수정</button>
         </dd>
       </div>
     );

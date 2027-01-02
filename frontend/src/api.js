@@ -37,16 +37,21 @@ export const applyToSlot = (slotId) => request("POST", `/api/slots/${slotId}/app
 export const cancelApplication = (id) => request("DELETE", `/api/applications/${id}`);
 export const updateMe = (values) => request("PATCH", "/api/me", values);
 
+export const addVideoLink = (url) => request("POST", "/api/me/videos/link", { url });
+export const deleteVideo = (id) => request("DELETE", `/api/me/videos/${id}`);
+
 // 영상 파일 올리기. fetch는 얼마나 올렸는지 알 수 없어서 XMLHttpRequest를 쓴다.
 // onProgress: 올린 비율(0~100)을 받는 함수, signal: 중간에 멈출 때 쓰는 신호
 export function uploadVideo(file, onProgress, signal) {
   return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(makeError(0, TRY_LATER));
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/me/video");
+    xhr.open("POST", "/api/me/videos/file");
     xhr.setRequestHeader("Content-Type", file.type);
+    xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
     xhr.responseType = "json";
     xhr.upload.onprogress = (e) => onProgress(Math.floor((e.loaded / e.total) * 100));
-    xhr.onload = () => (xhr.status === 200 ? resolve(xhr.response) : reject(makeError(xhr.status, xhr.response?.detail ?? TRY_LATER)));
+    xhr.onload = () => (xhr.status === 201 ? resolve(xhr.response) : reject(makeError(xhr.status, xhr.response?.detail ?? TRY_LATER)));
     xhr.onerror = xhr.onabort = () => reject(makeError(0, TRY_LATER));
     signal.addEventListener("abort", () => xhr.abort());
     xhr.send(file);
