@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router";
 import { logout } from "../api.js";
 import Popup from "./Popup.jsx";
+import Recruiting from "./Recruiting.jsx";
 
 export default function TopMenu({ me, unread }) {
   const [error, setError] = useState("");
@@ -20,7 +21,7 @@ export default function TopMenu({ me, unread }) {
     <header className="top-menu">
       <Link to="/" className="logo"><img src="/logo.svg" alt="LetsPlay 홈" /></Link>
       <nav aria-label="상단 메뉴">
-        <NavLink to="/posts" className="button logo-font" lang="en">RECRUITING</NavLink>
+        <NavLink to="/posts" className="button logo-font" lang="en"><Recruiting /></NavLink>
         <NavLink to="/members" className="button logo-font" lang="en">MEMBERS</NavLink>
       </nav>
       <div className="top-buttons">

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getPosts } from "../api.js";
 import PostCard from "../components/PostCard.jsx";
+import Recruiting from "../components/Recruiting.jsx";
 import { SESSIONS } from "../sessions.js";
 
 const SORTS = [
@@ -52,7 +53,7 @@ export default function PostsPage({ me }) {
   return (
     <>
       <div className="list-head">
-        <h1 className="logo-font" lang="en">RECRUITING</h1>
+        <h1 className="logo-font" lang="en"><Recruiting /></h1>
         <Link to="/posts/new" className="button main-button">+ 새로 만들기</Link>
       </div>
 
