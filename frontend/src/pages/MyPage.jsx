@@ -2,6 +2,7 @@
 import { updateMe } from "../api.js";
 import EditableRow from "../components/EditableRow.jsx";
 import MyApplications from "../components/MyApplications.jsx";
+import MyGenres from "../components/MyGenres.jsx";
 import MyNotifications from "../components/MyNotifications.jsx";
 import MyPosts from "../components/MyPosts.jsx";
 import MyVideos from "../components/MyVideos.jsx";
@@ -31,6 +32,7 @@ export default function MyPage({ me, onChange }) {
             <dt>내 세션</dt>
             <dd>{me.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}</dd>
           </div>
+          <MyGenres genres={me.genres} onSave={(genres) => save({ genres })} />
           <EditableRow label="하고 싶은 말" value={me.message} maxLength={200} findError={findMessageError} onSave={(message) => save({ message })}>
             {me.message ? <span>{me.message}</span> : <span className="hint">아직 적지 않았어요</span>}
           </EditableRow>

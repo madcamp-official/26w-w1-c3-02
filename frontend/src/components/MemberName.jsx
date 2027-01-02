@@ -1,6 +1,7 @@
 // 회원 이름. 커서를 올리면 그 사람의 정보 블록이 나온다.
 import { useEffect, useRef, useState } from "react";
 import { sessionLabel } from "../sessions.js";
+import GenreTags from "./GenreTags.jsx";
 
 const CARD_WIDTH = 240;
 
@@ -49,6 +50,7 @@ export default function MemberName({ member, focusable = true }) {
             <span className="hint">세션</span>
             {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
           </span>
+          <GenreTags genres={member.genres} />
           {member.message && <span><span className="hint">하고 싶은 말</span><br />{member.message}</span>}
           {member.videos.map((video, i) => (
             <a key={video.id} href={video.url} target="_blank" rel="noreferrer">연주 영상{member.videos.length > 1 && ` ${i + 1}`} 보기</a>

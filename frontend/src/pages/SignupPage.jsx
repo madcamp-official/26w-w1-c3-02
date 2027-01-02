@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { signup } from "../api.js";
 import Field from "../components/Field.jsx";
+import GenrePicker from "../components/GenrePicker.jsx";
 import { SESSIONS } from "../sessions.js";
 
 // 조건에 맞지 않는 칸마다 이유를 적어 돌려준다. 모두 맞으면 빈 상자 {}다.
@@ -12,6 +13,7 @@ function findErrors(values) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = "이메일 모양으로 적어 주세요";
   if (!/^[0-9]{6}$/.test(values.password)) errors.password = "숫자 6자리로 적어 주세요";
   if (values.sessions.length === 0) errors.sessions = "세션을 1개 이상 골라 주세요";
+  if (values.genres.length === 0) errors.genres = "장르를 1개 이상 골라 주세요";
   if (values.message.length > 200) errors.message = "200자까지 적을 수 있어요";
   if (values.video_url && !/^https:\/\/\S+$/.test(values.video_url)) errors.video_url = "https://로 시작하는 주소를 적어 주세요";
   return errors;
@@ -20,6 +22,7 @@ function findErrors(values) {
 export default function SignupPage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
+  const [genres, setGenres] = useState([]);
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
 
@@ -41,6 +44,7 @@ export default function SignupPage() {
       email: text("email"),
       password: form.get("password"),
       sessions,
+      genres,
       message: text("message"),
       video_url: text("video_url"),
     };
@@ -89,7 +93,14 @@ export default function SignupPage() {
           <p className={errors.sessions ? "error" : "hint"}>{errors.sessions || "필수, 여러 개 선택 가능"}</p>
         </div>
       </div>
-      <Field label="하고 싶은 말" name="message" placeholder="예: 연습 시간, 좋아하는 장르" hint="선택, 200자까지" error={errors.message} maxLength={200} />
+      <div className="field" role="group" aria-labelledby="genres-label">
+        <span id="genres-label" className="label">좋아하는 장르</span>
+        <div>
+          <GenrePicker picked={genres} onChange={(codes) => { clearError("genres"); setGenres(codes); }} />
+          <p className={errors.genres ? "error" : "hint"}>{errors.genres || "필수, 여러 개 선택 가능"}</p>
+        </div>
+      </div>
+      <Field label="하고 싶은 말" name="message" placeholder="예: 연습할 수 있는 시간, 좋아하는 밴드" hint="선택, 200자까지" error={errors.message} maxLength={200} />
       <Field label="연주 영상 링크" name="video_url" type="url" placeholder="https://" hint="선택, 영상 파일과 다른 링크는 가입한 뒤 마이페이지에서 더 올릴 수 있어요" error={errors.video_url} maxLength={500} />
 
       {errors.form && <p className="error center" role="alert">{errors.form}</p>}

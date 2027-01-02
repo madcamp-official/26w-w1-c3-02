@@ -5,11 +5,11 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, select
+from sqlmodel import Session, delete, select
 
 from auth import check_password, clear_login, get_current_member, hash_password, save_login
 from database import get_db
-from models import SESSIONS, Member, MemberSession, MemberVideo
+from models import GENRES, SESSIONS, Member, MemberGenre, MemberSession, MemberVideo
 
 router = APIRouter(prefix="/api")
 
@@ -36,6 +36,7 @@ class SignupInput(BaseModel):
     email: Email
     password: Password
     sessions: set[Literal[SESSIONS]] = Field(min_length=1)
+    genres: set[Literal[GENRES]] = Field(min_length=1)
     message: Message | None = None
     video_url: VideoUrl | None = None
 
@@ -48,6 +49,7 @@ class LoginInput(BaseModel):
 
 class MyInfoInput(BaseModel):
     message: Message | None = None
+    genres: set[Literal[GENRES]] = Field(default=set(), min_length=1)  # 보냈으면 1개 이상이어야 한다
 
 
 # ---------- 화면에 돌려주는 값 ----------
@@ -70,10 +72,12 @@ def my_video_info(video: MemberVideo) -> dict:
 # 이름 블록에 쓰는 회원 정보. 이메일은 넣지 않는다.
 def member_info(db: Session, member: Member) -> dict:
     mine = db.exec(select(MemberSession.session).where(MemberSession.member_id == member.id)).all()
+    likes = db.exec(select(MemberGenre.genre).where(MemberGenre.member_id == member.id)).all()
     return {
         "id": member.id,
         "name": member.name,
         "sessions": [s for s in SESSIONS if s in mine],
+        "genres": [g for g in GENRES if g in likes],
         "message": member.message,
         "videos": [video_info(v) for v in get_videos(db, member)],
     }
@@ -99,6 +103,8 @@ def signup(data: SignupInput, db: Session = Depends(get_db)):
         db.flush()  # 회원 번호(member.id)를 먼저 받는다
         for session in data.sessions:
             db.add(MemberSession(member_id=member.id, session=session))
+        for genre in data.genres:
+            db.add(MemberGenre(member_id=member.id, genre=genre))
         if data.video_url:
             db.add(MemberVideo(member_id=member.id, url=data.video_url))
         db.commit()
@@ -138,8 +144,12 @@ def update_me(
     db: Session = Depends(get_db),
     me: Member = Depends(get_current_member),
 ):
-    for field, value in data.model_dump(exclude_unset=True).items():
-        setattr(me, field, value)
+    if "message" in data.model_fields_set:
+        me.message = data.message
+    if "genres" in data.model_fields_set:  # 전에 고른 장르를 지우고 새로 적는다
+        db.exec(delete(MemberGenre).where(MemberGenre.member_id == me.id))
+        for genre in data.genres:
+            db.add(MemberGenre(member_id=me.id, genre=genre))
     db.add(me)
     db.commit()
     return my_info(db, me)

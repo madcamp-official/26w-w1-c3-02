@@ -1,6 +1,7 @@
-// 회원 목록의 블록 하나: 그림, 이름, 희망 세션, 하고 싶은 말, 연주 영상
+// 회원 목록의 블록 하나: 그림, 이름, 좋아하는 장르, 희망 세션, 하고 싶은 말, 연주 영상
 import { sessionLabel } from "../sessions.js";
 import BandMember from "./BandMember.jsx";
+import GenreTags from "./GenreTags.jsx";
 
 // session: 왼쪽에 어떤 악기의 멤버를 그릴지
 export default function MemberProfile({ member, session }) {
@@ -8,7 +9,10 @@ export default function MemberProfile({ member, session }) {
     <li className={`profile ${session}`}>
       <svg viewBox="-130 -360 260 372" aria-hidden="true"><BandMember code={session} /></svg>
       <div>
-        <h3>{member.name}</h3>
+        <div className="profile-head">
+          <h3>{member.name}</h3>
+          <GenreTags genres={member.genres} max={3} />
+        </div>
         <p className="member-sessions">
           {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
         </p>

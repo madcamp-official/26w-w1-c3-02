@@ -9,6 +9,9 @@ from sqlmodel import Field, SQLModel
 SESSIONS = ("vocal", "guitar", "drum", "keyboard", "bass")
 ONLY_SESSIONS = f"session IN {SESSIONS}"
 
+# 좋아하는 장르. 한글 이름은 화면(frontend/src/genres.js)에 있다.
+GENRES = ("rock", "indie", "metal", "punk", "ballad", "kpop", "jpop", "pop", "jazz", "rnb", "etc")
+
 
 def now():
     return datetime.now(timezone.utc)
@@ -31,6 +34,15 @@ class MemberSession(SQLModel, table=True):
 
     member_id: int = Field(foreign_key="member.id", ondelete="CASCADE", primary_key=True)
     session: str = Field(max_length=10, primary_key=True)
+
+
+# 회원이 좋아하는 장르 (한 회원이 여러 줄)
+class MemberGenre(SQLModel, table=True):
+    __tablename__ = "member_genre"
+    __table_args__ = (CheckConstraint(f"genre IN {GENRES}"),)
+
+    member_id: int = Field(foreign_key="member.id", ondelete="CASCADE", primary_key=True)
+    genre: str = Field(max_length=10, primary_key=True)
 
 
 # 회원의 연주 영상 (한 회원이 여러 줄). 링크면 url, 올린 파일이면 file_name에 적는다.
