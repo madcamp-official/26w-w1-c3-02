@@ -46,8 +46,7 @@ export default function MemberName({ member, focusable = true }) {
         // 블록 안을 눌렀을 때 뒤에 있는 것까지 눌리지 않게 막는다
         <span className="member-card" style={{ ...place, width: CARD_WIDTH }} onClick={(e) => e.stopPropagation()}>
           <strong>{member.name}</strong>
-          <span className="member-sessions">
-            <span className="hint">세션</span>
+          <span className="member-sessions" role="group" aria-label="세션">
             {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
           </span>
           <GenreTags genres={member.genres} other={member.genre_other} />
