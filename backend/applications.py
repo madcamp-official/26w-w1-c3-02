@@ -23,12 +23,21 @@ def apply(slot_id: int, db: Session = Depends(get_db), me: Member = Depends(get_
     # 한 글에서 한 사람은 한 자리만 맡는다
     if db.exec(select(Slot).where(Slot.post_id == slot.post_id, Slot.member_id == me.id)).first():
         raise HTTPException(409, "이 글에서 이미 맡은 자리가 있습니다")
+    # 한 글에는 한 자리만 지원할 수 있다. 다른 자리에 지원하려면 먼저 취소해야 한다.
+    pending = select(Application.slot_id).join(Slot).where(
+        Slot.post_id == slot.post_id, Application.applicant_id == me.id, Application.status == "pending"
+    )
+    applied_slot_ids = db.exec(pending).all()
+    if slot_id in applied_slot_ids:
+        raise HTTPException(409, "이미 지원한 자리입니다")
+    if applied_slot_ids:
+        raise HTTPException(409, "이미 이 곡의 다른 세션에 지원했습니다. 먼저 지원을 취소해 주세요")
 
     application = Application(slot_id=slot_id, applicant_id=me.id)  # 상태는 '대기'로 시작한다
     try:
         db.add(application)
         db.commit()
-    except IntegrityError:  # 같은 자리에 대기 중인 내 지원이 이미 있다
+    except IntegrityError:  # 버튼을 빠르게 두 번 눌러 같은 지원이 동시에 들어왔다
         db.rollback()
         raise HTTPException(409, "이미 지원한 자리입니다")
     return {"id": application.id, "slot_id": slot_id, "status": application.status}

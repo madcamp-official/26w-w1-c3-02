@@ -1,14 +1,18 @@
 // 모든 화면 위에 고정되는 메뉴
+import { useState } from "react";
 import { Link, NavLink } from "react-router";
 import { logout } from "../api.js";
+import Popup from "./Popup.jsx";
 
 export default function TopMenu({ me }) {
+  const [error, setError] = useState("");
+
   async function handleLogout() {
     try {
       await logout();
       window.location.href = "/"; // 홈을 새로 열어서 남아 있던 정보를 모두 비운다
     } catch (e) {
-      alert(e.message);
+      setError(e.message);
     }
   }
 
@@ -33,6 +37,7 @@ export default function TopMenu({ me }) {
           </>
         )}
       </div>
+      {error && <Popup title="로그아웃하지 못했어요" onClose={() => setError("")}><p>{error}</p></Popup>}
     </header>
   );
 }

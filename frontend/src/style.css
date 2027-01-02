@@ -184,6 +184,17 @@ textarea { display: block; resize: vertical; }
 /* 구인 완료 글은 더 어둡게 */
 .post.closed { background: #0f0d18; }
 
+/* 화면 가운데에 뜨는 팝업 */
+.popup { width: min(420px, calc(100% - 32px)); padding: 28px; border: 1px solid #4a4562; border-radius: 20px; background: var(--card); box-shadow: 0 12px 48px rgb(0 0 0 / 0.7); color: var(--ink); overflow-wrap: anywhere; }
+.popup::backdrop { background: rgb(4 3 10 / 0.7); }
+.popup h2 { margin-bottom: 16px; }
+.popup .slot-name { display: inline-flex; padding: 1px 10px; }
+.popup-info { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px 12px; margin: 0; }
+.popup-info dt { color: var(--gray); }
+.popup-info dd { margin: 0; font-weight: 600; }
+.popup-buttons { display: flex; gap: 10px; margin-top: 24px; }
+.popup-buttons .button { flex: 1; min-width: 0; min-height: 48px; }
+
 /* 태블릿처럼 중간 너비: 자리 목록을 곡 아래로 내려서 버튼이 잘리지 않게 한다 */
 @media (max-width: 1060px) {
   .post { grid-template-columns: 90px minmax(0, 1fr); }
