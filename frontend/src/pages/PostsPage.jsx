@@ -52,7 +52,7 @@ export default function PostsPage({ me }) {
   return (
     <>
       <div className="list-head">
-        <h1 className="logo-font" lang="en">recruiting</h1>
+        <h1 className="logo-font" lang="en">RECRUITING</h1>
         <Link to="/posts/new" className="button main-button">+ 새로 만들기</Link>
       </div>
 

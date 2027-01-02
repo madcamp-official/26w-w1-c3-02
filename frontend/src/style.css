@@ -41,7 +41,7 @@ p { margin: 0; }
 .main-button { align-self: center; min-width: 220px; min-height: 52px; }
 
 /* 로고와 비슷한 글씨체. 사이트에 넣어 두어서(main.jsx) 어느 기기에서나 똑같이 보인다. */
-.logo-font { font-family: "Noto Sans", sans-serif; font-weight: 900; letter-spacing: -0.06em; }
+.logo-font { font-family: "Noto Sans", sans-serif; font-weight: 900; letter-spacing: -0.03em; }
 h1.logo-font { font-size: 34px; }
 
 /* 상단 메뉴 */
