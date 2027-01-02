@@ -184,6 +184,15 @@ textarea { display: block; resize: vertical; }
 /* 구인 완료 글은 더 어둡게 */
 .post.closed { background: #0f0d18; }
 
+/* 태블릿처럼 중간 너비: 자리 목록을 곡 아래로 내려서 버튼이 잘리지 않게 한다 */
+@media (max-width: 1060px) {
+  .post { grid-template-columns: 90px minmax(0, 1fr); }
+  .slots { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .slots { grid-template-columns: repeat(2, 1fr); }
+}
+
 /* 휴대폰처럼 좁은 화면 */
 @media (max-width: 560px) {
   main { padding: 28px 16px 40px; }
