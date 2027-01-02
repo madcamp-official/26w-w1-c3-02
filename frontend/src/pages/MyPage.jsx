@@ -4,11 +4,11 @@ import EditableRow from "../components/EditableRow.jsx";
 import MyApplications from "../components/MyApplications.jsx";
 import MyNotifications from "../components/MyNotifications.jsx";
 import MyPosts from "../components/MyPosts.jsx";
+import VideoRow from "../components/VideoRow.jsx";
 import { sessionLabel } from "../sessions.js";
 
 // 회원가입과 같은 조건
 const findMessageError = (text) => (text.length > 200 ? "200자까지 적을 수 있어요" : "");
-const findUrlError = (url) => (url && !/^https:\/\/\S+$/.test(url) ? "https://로 시작하는 주소를 적어 주세요" : "");
 
 // onChange: 고친 내 정보를 App에 알려서 다른 화면에 다녀와도 그대로 보이게 한다
 export default function MyPage({ me, onChange }) {
@@ -34,9 +34,7 @@ export default function MyPage({ me, onChange }) {
           <EditableRow label="하고 싶은 말" value={me.message} maxLength={200} findError={findMessageError} onSave={(message) => save({ message })}>
             {me.message ? <span>{me.message}</span> : <span className="hint">아직 적지 않았어요</span>}
           </EditableRow>
-          <EditableRow label="연주 영상" value={me.video_url} type="url" placeholder="https://" maxLength={500} findError={findUrlError} onSave={(video_url) => save({ video_url })}>
-            {me.video_url ? <a href={me.video_url} target="_blank" rel="noreferrer">영상 링크</a> : <span className="hint">아직 적지 않았어요</span>}
-          </EditableRow>
+          <VideoRow me={me} onChange={onChange} />
         </dl>
       </section>
 

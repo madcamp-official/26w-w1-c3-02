@@ -10,6 +10,7 @@ from sqlmodel import Session, select
 from auth import check_password, get_current_member, hash_password
 from database import get_db
 from models import SESSIONS, Member, MemberSession
+from videos import delete_video
 
 router = APIRouter(prefix="/api")
 
@@ -122,10 +123,13 @@ def update_me(
     db: Session = Depends(get_db),
     me: Member = Depends(get_current_member),
 ):
+    old_video = me.video_url
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(me, field, value)
     db.add(me)
     db.commit()
+    if me.video_url != old_video:
+        delete_video(old_video)  # 올렸던 파일이면 지운다
     return my_info(db, me)
 
 

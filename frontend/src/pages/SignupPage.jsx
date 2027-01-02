@@ -90,7 +90,7 @@ export default function SignupPage() {
         </div>
       </div>
       <Field label="하고 싶은 말" name="message" placeholder="예: 연습 시간, 좋아하는 장르" hint="선택, 200자까지" error={errors.message} maxLength={200} />
-      <Field label="연주 영상 링크" name="video_url" type="url" placeholder="https://" hint="선택" error={errors.video_url} maxLength={500} />
+      <Field label="연주 영상 링크" name="video_url" type="url" placeholder="https://" hint="선택, 영상 파일은 가입한 뒤 마이페이지에서 올릴 수 있어요" error={errors.video_url} maxLength={500} />
 
       {errors.form && <p className="error center" role="alert">{errors.form}</p>}
       <button className="button main-button" disabled={sending}>가입하기</button>

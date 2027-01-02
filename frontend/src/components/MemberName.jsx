@@ -50,7 +50,7 @@ export default function MemberName({ member, focusable = true }) {
             {member.sessions.map((code) => <span key={code} className={`slot-name my-session ${code}`}>{sessionLabel(code)}</span>)}
           </span>
           {member.message && <span><span className="hint">하고 싶은 말</span><br />{member.message}</span>}
-          {member.video_url && <a href={member.video_url} target="_blank" rel="noreferrer">연주 영상 링크</a>}
+          {member.video_url && <a href={member.video_url} target="_blank" rel="noreferrer">연주 영상 보기</a>}
         </span>
       )}
     </span>

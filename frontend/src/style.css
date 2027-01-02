@@ -255,6 +255,8 @@ textarea { display: block; resize: vertical; }
 .edit-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
 .edit-form input { flex: 1 1 260px; min-width: 0; }
 .edit-form .error { width: 100%; }
+.video-help { width: 100%; }
+.info-row progress { flex: 1 1 160px; max-width: 320px; height: 10px; accent-color: #22b8ff; }
 .my-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .my-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-radius: 12px; background: var(--inner); overflow-wrap: anywhere; }
 .my-list li > p { min-width: 0; }
