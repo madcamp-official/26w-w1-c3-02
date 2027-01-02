@@ -48,7 +48,7 @@ p { margin: 0; }
 .my-name { min-width: 0; overflow-wrap: anywhere; padding: 10px 4px; color: var(--ink); font-weight: 700; text-decoration: none; }
 .my-name:hover, .my-name:focus-visible { text-decoration: underline 2px; text-underline-offset: 4px; }
 .my-name.active { text-decoration: underline #22b8ff 3px; text-underline-offset: 4px; }
-.logo { color: var(--ink); font-size: 22px; font-weight: 800; text-decoration: none; }
+.logo img { display: block; width: min(119px, 26vw); }
 nav { display: flex; gap: 20px; }
 nav .button, nav .button:hover { padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--gray); }
 nav .button:hover { color: var(--ink); }
@@ -61,9 +61,9 @@ body:has(.intro) .stage-light { display: none; }
 
 /* 홈 */
 body:has(.intro) { overflow-x: hidden; }
-.intro { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(12px, 2vh, 20px); height: calc(100vh - 69px); min-height: 600px; margin: -40px 0 -56px; padding-top: 7.5vh; color: #ffffff; font-size: 20px; isolation: isolate; }
-.intro h1 { font-size: clamp(56px, min(14.5vh, 17vw), 132px); font-weight: 900; line-height: 1.05; letter-spacing: -0.04em; text-shadow: 0 0 60px rgb(160 110 255 / 0.55); }
-.intro .main-button { align-self: flex-start; }
+.intro { position: relative; height: calc(100vh - 69px); min-height: 600px; margin: -40px 0 -56px; padding-top: max(9.5vh, 60px); isolation: isolate; }
+.intro h1 { margin: 0; pointer-events: none; }
+.intro h1 img { display: block; width: min(80vw, 70vh, 640px); margin: 0 auto; filter: drop-shadow(0 4px 16px rgb(5 4 14 / 0.75)); }
 
 /* 홈의 공연 장면. 무대, 멤버, 관객, 이름 순서로 겹친다. */
 .concert { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; overflow: hidden; transform: translateX(-50%); }
@@ -233,9 +233,9 @@ textarea { display: block; resize: vertical; }
 /* 휴대폰처럼 좁은 화면 */
 @media (max-width: 560px) {
   main { padding: 28px 16px 40px; }
-  .top-menu { padding: 12px 16px; }
+  .top-menu { gap: 8px 12px; padding: 12px 16px; }
   nav { order: 1; width: 100%; }
-  .intro { height: calc(100vh - 121px); margin: -28px 0 -40px; padding-top: 5vh; font-size: 16px; }
+  .intro { height: calc(100vh - 121px); margin: -28px 0 -40px; }
   .form { padding: 24px 16px; }
   .field { grid-template-columns: 1fr; }
   .field > label, .field > .label { padding-top: 0; }

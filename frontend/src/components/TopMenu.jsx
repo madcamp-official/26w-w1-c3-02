@@ -18,8 +18,7 @@ export default function TopMenu({ me }) {
 
   return (
     <header className="top-menu">
-      {/* 로고 그림이 생기면 이 글자를 그림으로 바꾼다 */}
-      <Link to="/" className="logo">합주 구인</Link>
+      <Link to="/" className="logo"><img src="/logo.svg" alt="LetsPlay 홈" /></Link>
       <nav aria-label="상단 메뉴">
         <NavLink to="/posts" className="button">세션 구인 글</NavLink>
         <NavLink to="/members" className="button">회원 목록</NavLink>
