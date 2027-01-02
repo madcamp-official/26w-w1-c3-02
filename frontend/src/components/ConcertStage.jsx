@@ -1,8 +1,11 @@
 // 홈의 공연 장면: 무대(stage.svg), 연주하는 다섯 멤버, 관객(crowd.svg)
-// 멤버에 커서를 올리면 자기 색으로 더 밝게 빛난다. 멤버의 위치와 크기는 style.css에서 정한다.
+// 멤버에 커서를 올리면 자기 색으로 더 밝게 빛나고, 누르면 그 세션의 회원 목록으로 간다. 멤버의 위치와 크기는 style.css에서 정한다.
+import { useState } from "react";
+import { Link } from "react-router";
+import { sessionLabel } from "../sessions.js";
 import BandMember from "./BandMember.jsx";
 
-const VIEW = { viewBox: "500 0 440 850", "aria-hidden": true };
+const VIEW = { viewBox: "500 0 440 850" };
 
 // 뒤에 있는 멤버부터 그린다
 const ORDER = ["drum", "keyboard", "bass", "guitar", "vocal"];
@@ -16,16 +19,36 @@ const NAMES = {
   vocal: "M-39.5 54 -43.2 24H-37.5L-35.3 44.4L-33.3 24H-27.6L-31.3 54ZM-17.1 54.3Q-20.7 54.3 -22.6 52.1Q-24.5 49.9 -24.5 45.8V31.6Q-24.5 27.7 -22.6 25.7Q-20.7 23.7 -17.1 23.7Q-13.5 23.7 -11.6 25.7Q-9.7 27.7 -9.7 31.6V45.8Q-9.7 49.9 -11.6 52.1Q-13.5 54.3 -17.1 54.3ZM-17 48.8Q-15.7 48.8 -15.7 46.1V31.5Q-15.7 29.3 -17 29.3Q-18.5 29.3 -18.5 31.5V46.1Q-18.5 47.5 -18.2 48.1Q-17.8 48.8 -17 48.8ZM1.3 54.3Q-1.9 54.3 -3.9 52.2Q-5.9 50.2 -5.9 46.6V32.7Q-5.9 28.4 -4.2 26Q-2.5 23.7 1.4 23.7Q3.6 23.7 5.2 24.5Q6.9 25.3 7.9 26.9Q8.8 28.4 8.8 30.8V36H2.8V31.5Q2.8 30.2 2.5 29.7Q2.2 29.3 1.4 29.3Q0.6 29.3 0.3 29.9Q0 30.5 0 31.5V46.5Q0 47.7 0.4 48.2Q0.8 48.8 1.4 48.8Q2.2 48.8 2.5 48.1Q2.8 47.5 2.8 46.5V41.1H8.9V46.8Q8.9 50.7 6.9 52.5Q4.9 54.3 1.3 54.3ZM11.7 54 14.6 24H24.7L27.6 54H21.9L21.5 49.2H17.9L17.5 54ZM18.3 44.4H21L19.7 29.1H19.4ZM31 54V24H37V48.9H43.2V54Z", // VOCAL
 };
 
+// 키보드 Tab은 화면 왼쪽부터 차례로 지나간다
+const LEFT_TO_RIGHT = ["keyboard", "guitar", "vocal", "drum", "bass"];
+
 export default function ConcertStage() {
+  const [active, setActive] = useState(""); // 커서를 올렸거나 Tab으로 고른 세션
+
+  // 멤버 그림과 이름은 둘 다 그 세션의 회원 목록으로 가는 링크다
+  const link = (code, name) => ({
+    to: `/members?session=${code}`,
+    className: `${name} ${code} ${active === code ? "active" : ""}`,
+    onMouseEnter: () => setActive(code),
+    onMouseLeave: () => setActive(""),
+    onFocus: () => setActive(code),
+    onBlur: () => setActive(""),
+  });
+
   return (
-    <div className="concert">
+    <div className={`concert ${active ? "picking" : ""}`}>
       <img src="/stage.svg" alt="" />
-      <svg {...VIEW}>
-        {ORDER.map((code) => <g key={code} className={`member ${code}`}><BandMember code={code} /></g>)}
+      <svg {...VIEW} aria-hidden="true">
+        {ORDER.map((code) => <Link key={code} {...link(code, "member")} tabIndex={-1}><BandMember code={code} /></Link>)}
       </svg>
       <img src="/crowd.svg" alt="" />
       <svg {...VIEW}>
-        {ORDER.map((code) => <path key={code} className={`member-label ${code}`} d={NAMES[code]} />)}
+        {LEFT_TO_RIGHT.map((code) => (
+          <Link key={code} {...link(code, "member-label")} aria-label={`${sessionLabel(code)} 회원 보기`}>
+            <rect x="-72" y="14" width="144" height="50" fill="none" />
+            <path d={NAMES[code]} />
+          </Link>
+        ))}
       </svg>
     </div>
   );

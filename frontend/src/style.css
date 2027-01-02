@@ -65,6 +65,7 @@ body:has(.intro) { overflow-x: hidden; }
 .concert { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; overflow: hidden; transform: translateX(-50%); }
 .concert > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .concert > :last-child, .concert > img { pointer-events: none; }
+.member-label rect { pointer-events: all; }
 .member, .member-label { transform: translate(var(--x), var(--y)) scale(var(--s)); transition: opacity 0.2s; }
 .concert .keyboard { --c: #ff6fa8; --x: 205px; --y: 722px; --s: 1; }
 .concert .guitar { --c: #5f9bff; --x: 462px; --y: 738px; --s: 1.06; }
@@ -73,15 +74,12 @@ body:has(.intro) { overflow-x: hidden; }
 .concert .bass { --c: #b083ff; --x: 1262px; --y: 738px; --s: 1.06; }
 .member .halo { opacity: 0.7; transition: opacity 0.2s; }
 .member-label { fill: var(--c); filter: drop-shadow(0 0 7px rgb(0 0 0 / 0.9)); }
-.member:hover .halo { opacity: 1; filter: url(#glow) brightness(1.5); }
-.concert svg:has(.member:hover) .member:not(:hover) { opacity: 0.45; }
-/* 이름은 커서를 올려도 악기 색 그대로다. 나머지 이름은 멤버와 함께 어두워진다. */
-.concert:has(.member:hover) .member-label { opacity: 0.35; }
-.concert:has(.member.vocal:hover) .member-label.vocal,
-.concert:has(.member.guitar:hover) .member-label.guitar,
-.concert:has(.member.drum:hover) .member-label.drum,
-.concert:has(.member.keyboard:hover) .member-label.keyboard,
-.concert:has(.member.bass:hover) .member-label.bass { opacity: 1; filter: drop-shadow(0 0 9px var(--c)); }
+/* active: 커서를 올렸거나 Tab으로 고른 멤버. 나머지 멤버와 이름은 어두워진다. */
+.member, .member-label { outline: none; }
+.member.active .halo { opacity: 1; filter: url(#glow) brightness(1.5); }
+.picking .member:not(.active) { opacity: 0.45; }
+.picking .member-label:not(.active) { opacity: 0.35; }
+.member-label.active { filter: drop-shadow(0 0 9px var(--c)); }
 @media (max-aspect-ratio: 143/100) {
   .concert .keyboard { --x: 330px; --s: 0.8; }
   .concert .guitar { --x: 520px; --s: 0.85; }
@@ -157,18 +155,23 @@ textarea { display: block; resize: vertical; }
 .slot > strong { color: var(--deep); }
 
 /* 악기 색 */
+.profile.vocal { --deep: var(--vocal-deep); }
 .slot.vocal, .slot-name.vocal { --deep: var(--vocal-deep); background: var(--vocal); }
 .dot.vocal { background: var(--vocal-deep); }
 .filters .vocal[aria-pressed="true"] { background: var(--vocal); color: var(--vocal-deep); }
+.profile.guitar { --deep: var(--guitar-deep); }
 .slot.guitar, .slot-name.guitar { --deep: var(--guitar-deep); background: var(--guitar); }
 .dot.guitar { background: var(--guitar-deep); }
 .filters .guitar[aria-pressed="true"] { background: var(--guitar); color: var(--guitar-deep); }
+.profile.drum { --deep: var(--drum-deep); }
 .slot.drum, .slot-name.drum { --deep: var(--drum-deep); background: var(--drum); }
 .dot.drum { background: var(--drum-deep); }
 .filters .drum[aria-pressed="true"] { background: var(--drum); color: var(--drum-deep); }
+.profile.keyboard { --deep: var(--keyboard-deep); }
 .slot.keyboard, .slot-name.keyboard { --deep: var(--keyboard-deep); background: var(--keyboard); }
 .dot.keyboard { background: var(--keyboard-deep); }
 .filters .keyboard[aria-pressed="true"] { background: var(--keyboard); color: var(--keyboard-deep); }
+.profile.bass { --deep: var(--bass-deep); }
 .slot.bass, .slot-name.bass { --deep: var(--bass-deep); background: var(--bass); }
 .dot.bass { background: var(--bass-deep); }
 .filters .bass[aria-pressed="true"] { background: var(--bass); color: var(--bass-deep); }
@@ -205,6 +208,17 @@ textarea { display: block; resize: vertical; }
   .slots { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* 회원 목록 */
+.members-body { margin-top: 24px; }
+.profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.profile { --c: var(--deep); display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 164px; padding: 20px 16px 20px 12px; border: 1px solid #2b2840; border-radius: 16px; background: var(--card); overflow-wrap: anywhere; }
+.profile svg { width: 84px; height: 116px; }
+.profile h3 { margin: 0 0 8px; font-size: 20px; }
+.profile .button { margin-top: 12px; }
+@media (max-width: 1060px) {
+  .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* 휴대폰처럼 좁은 화면 */
 @media (max-width: 560px) {
   main { padding: 28px 16px 40px; }
@@ -217,6 +231,7 @@ textarea { display: block; resize: vertical; }
   .post { grid-template-columns: 1fr; gap: 16px; padding: 20px 16px; }
   .leader { flex-direction: row; gap: 8px; }
   .my-post { margin-top: 0; }
+  .profiles { grid-template-columns: 1fr; }
   .slots, .slot-chips { grid-template-columns: repeat(2, 1fr); }
   .slot { align-items: center; padding: 112px 6px 12px; text-align: center; }
   .slot svg { top: 6px; left: calc(50% - 42px); height: 104px; }

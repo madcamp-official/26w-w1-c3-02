@@ -6,7 +6,7 @@ import Field from "../components/Field.jsx";
 
 export default function LoginPage({ onLogin }) {
   const navigate = useNavigate();
-  const notice = useLocation().state?.notice; // 회원가입 직후에 보여줄 안내
+  const { notice, from } = useLocation().state ?? {}; // 회원가입 직후에 보여줄 안내, 로그인하고 나서 갈 주소
   const [error, setError] = useState("");
   const [forgot, setForgot] = useState(false);
   const [sending, setSending] = useState(false);
@@ -17,7 +17,7 @@ export default function LoginPage({ onLogin }) {
     setSending(true);
     try {
       onLogin(await login(form.get("email"), form.get("password")));
-      navigate("/posts");
+      navigate(from ?? "/posts", { replace: true });
     } catch (e) {
       setError(e.message);
       setSending(false);

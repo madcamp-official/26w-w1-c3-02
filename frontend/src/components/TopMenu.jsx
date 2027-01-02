@@ -22,6 +22,7 @@ export default function TopMenu({ me }) {
       <Link to="/" className="logo">합주 구인</Link>
       <nav aria-label="상단 메뉴">
         <NavLink to="/posts" className="button">세션 구인 글</NavLink>
+        <NavLink to="/members" className="button">회원 목록</NavLink>
         <NavLink to="/mypage" className="button">마이페이지</NavLink>
       </nav>
       <div className="top-buttons">
