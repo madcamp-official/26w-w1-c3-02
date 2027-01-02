@@ -23,12 +23,11 @@ export default function TopMenu({ me }) {
       <nav aria-label="상단 메뉴">
         <NavLink to="/posts" className="button">세션 구인 글</NavLink>
         <NavLink to="/members" className="button">회원 목록</NavLink>
-        <NavLink to="/mypage" className="button">마이페이지</NavLink>
       </nav>
       <div className="top-buttons">
         {me ? (
           <>
-            <strong>{me.name}님</strong>
+            <NavLink to="/mypage" className="my-name">{me.name}님</NavLink>
             <button type="button" className="button" onClick={handleLogout}>로그아웃</button>
           </>
         ) : (

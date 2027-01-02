@@ -43,7 +43,11 @@ p { margin: 0; }
 /* 상단 메뉴 */
 .top-menu { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding: 12px max(24px, calc((100% - 1072px) / 2)); border-bottom: 1px solid rgb(255 255 255 / 0.14); background: #07060e; }
 .top-menu .button { background: none; }
-.top-buttons { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.top-buttons { display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: auto; }
+.top-buttons .button { flex-shrink: 0; }
+.my-name { min-width: 0; overflow-wrap: anywhere; padding: 10px 4px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.my-name:hover, .my-name:focus-visible { text-decoration: underline 2px; text-underline-offset: 4px; }
+.my-name.active { text-decoration: underline #22b8ff 3px; text-underline-offset: 4px; }
 .logo { color: var(--ink); font-size: 22px; font-weight: 800; text-decoration: none; }
 nav { display: flex; gap: 20px; }
 nav .button, nav .button:hover { padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--gray); }
