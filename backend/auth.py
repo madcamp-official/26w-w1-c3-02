@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException, Request, Response
 from itsdangerous import BadData, URLSafeTimedSerializer
 from sqlmodel import Session
 
-from database import get_db
+from database import ON_RENDER, get_db
 from models import Member
 
 
@@ -48,11 +48,13 @@ signer = URLSafeTimedSerializer(get_secret_key(), salt="member-login")
 # 크롬 설정에 따라 닫아도 쿠키가 되살아날 수 있어서, 2시간 규칙은 서버가 따로 확인한다.
 def save_login(response: Response, member_id: int, keep: bool):
     max_age = KEEP_SECONDS if keep else None
-    response.set_cookie(COOKIE, signer.dumps([member_id, keep]), max_age=max_age, httponly=True, samesite="lax")
+    value = signer.dumps([member_id, keep])
+    # secure: 배포한 사이트에서는 https일 때만 쿠키를 보낸다
+    response.set_cookie(COOKIE, value, max_age=max_age, httponly=True, samesite="lax", secure=ON_RENDER)
 
 
 def clear_login(response: Response):
-    response.delete_cookie(COOKIE, httponly=True, samesite="lax")
+    response.delete_cookie(COOKIE, httponly=True, samesite="lax", secure=ON_RENDER)
 
 
 # 지금 로그인한 회원. 로그인하지 않았으면 401로 답한다.

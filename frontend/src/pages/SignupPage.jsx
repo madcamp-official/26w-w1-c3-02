@@ -7,6 +7,7 @@ import GenrePicker from "../components/GenrePicker.jsx";
 import SignupUpload from "../components/SignupUpload.jsx";
 import VideoPicker from "../components/VideoPicker.jsx";
 import { SESSIONS } from "../sessions.js";
+import { LINK_ONLY } from "../video.js";
 
 // 조건에 맞지 않는 칸마다 이유를 적어 돌려준다. 모두 맞으면 빈 상자 {}다.
 function findErrors(values) {
@@ -123,7 +124,7 @@ export default function SignupPage({ onLogin }) {
         <span id="videos-label" className="label">연주 영상</span>
         <div>
           <VideoPicker videos={videos} onChange={setVideos} />
-          <p className={errors.video_link ? "error" : "hint"}>{errors.video_link || "선택, 영상 파일은 가입하기를 누른 다음에 올라가요"}</p>
+          <p className={errors.video_link ? "error" : "hint"}>{errors.video_link || (LINK_ONLY ? "선택" : "선택, 영상 파일은 가입하기를 누른 다음에 올라가요")}</p>
         </div>
       </div>
 

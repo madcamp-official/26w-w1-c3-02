@@ -1,6 +1,6 @@
 // 회원가입의 '연주 영상' 칸. 여기서는 고르기만 하고, 올리는 것은 가입한 다음에 한다.
 import { useRef, useState } from "react";
-import { findFileError, findUrlError, MAX_COUNT, totalSize } from "../video.js";
+import { findFileError, findUrlError, LINK_ONLY, MAX_COUNT, totalSize } from "../video.js";
 import { VideoErrors, VideoLimits, VideoList } from "./VideoParts.jsx";
 
 // videos: 고른 영상 목록. 파일이면 { id, kind, title, size, file }, 링크면 { id, kind, url }
@@ -63,7 +63,7 @@ export default function VideoPicker({ videos, onChange }) {
       )}
 
       <input ref={inputRef} type="file" hidden multiple accept="video/mp4,video/quicktime,video/webm" onChange={handleFiles} />
-      <button type="button" className="button small" disabled={isFull || checking} onClick={() => inputRef.current.click()}>{checking ? "확인하는 중" : "파일 올리기"}</button>
+      {!LINK_ONLY && <button type="button" className="button small" disabled={isFull || checking} onClick={() => inputRef.current.click()}>{checking ? "확인하는 중" : "파일 올리기"}</button>}
       <button type="button" className="button small" disabled={isFull || checking || link !== null} onClick={() => setLink("")}>링크 적기</button>
       <VideoLimits videos={videos} />
       <VideoErrors errors={errors} />

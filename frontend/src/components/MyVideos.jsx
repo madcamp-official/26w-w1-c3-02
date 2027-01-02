@@ -1,7 +1,7 @@
 // 내 정보의 '연주 영상' 줄. 영상 파일과 링크를 합쳐 5개까지 올린다.
 import { useEffect, useRef, useState } from "react";
 import { addVideoLink, deleteVideo, uploadVideo } from "../api.js";
-import { findFileError, findUrlError, MAX_COUNT, totalSize } from "../video.js";
+import { findFileError, findUrlError, LINK_ONLY, MAX_COUNT, totalSize } from "../video.js";
 import Popup from "./Popup.jsx";
 import { UploadProgress, VideoErrors, VideoLimits, VideoList } from "./VideoParts.jsx";
 
@@ -88,7 +88,7 @@ export default function MyVideos({ videos, onChange }) {
         )}
 
         <input ref={inputRef} type="file" hidden multiple accept="video/mp4,video/quicktime,video/webm" onChange={handleFiles} />
-        <button type="button" className="button small" disabled={isFull || upload !== null} onClick={() => inputRef.current.click()}>파일 올리기</button>
+        {!LINK_ONLY && <button type="button" className="button small" disabled={isFull || upload !== null} onClick={() => inputRef.current.click()}>파일 올리기</button>}
         <button type="button" className="button small" disabled={isFull || link !== null} onClick={() => setLink("")}>링크 적기</button>
         <VideoLimits videos={videos} />
         <VideoErrors errors={errors} />

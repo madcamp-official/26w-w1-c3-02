@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from auth import get_current_member
-from database import get_db
+from database import ON_RENDER, get_db
 from members import MAX_COUNT, VideoUrl, my_video_info
 from models import Member, MemberVideo
 
@@ -57,6 +57,8 @@ async def add_link(data: LinkInput, db: Session = Depends(get_db), me: Member = 
 # 파일 올리기. 영상이 크므로 조금씩 받아서 바로 파일에 적는다.
 @router.post("/me/videos/file", status_code=201)
 async def add_file(request: Request, db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
+    if ON_RENDER:  # Render는 다시 켜질 때 올린 파일을 지운다
+        raise HTTPException(403, "지금은 영상 링크만 올릴 수 있습니다")
     file_type = FILE_TYPES.get(request.headers.get("content-type", ""))
     if file_type is None:
         raise HTTPException(415, "mp4, mov, webm 영상만 올릴 수 있습니다")

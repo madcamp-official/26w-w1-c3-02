@@ -296,6 +296,22 @@ npm.cmd run dev
 .venv\Scripts\python seed.py
 ```
 
+### 배포 설정 (Render + Neon)
+
+서버 하나가 API와 화면을 모두 보내고, 데이터는 Neon의 PostgreSQL에 저장합니다. 표는 서버가 처음 켜질 때 만들어집니다.
+
+| Render 칸 | 값 |
+|---|---|
+| Language | Python 3 |
+| Root Directory | 비워 두기 |
+| Build Command | `pip install -r backend/requirements.txt && cd frontend && npm ci --include=dev && npm run build` |
+| Start Command | `cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| 환경 변수 `DATABASE_URL` | Neon에서 복사한 연결 주소 |
+| 환경 변수 `SECRET_KEY` | 로그인 쿠키에 서명할 긴 임의의 값 |
+
+- 두 환경 변수는 비밀 값이라 저장소에 올리지 않고 Render에만 적습니다.
+- Render 무료 서버는 다시 켜질 때 올린 파일이 지워지므로, 배포한 사이트에서는 연주 영상을 링크로만 받습니다.
+
 ### 기술 스택
 
 | 분류 | 사용 기술 |

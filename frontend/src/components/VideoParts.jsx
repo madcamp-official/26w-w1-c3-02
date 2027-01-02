@@ -1,5 +1,5 @@
 // 연주 영상 화면의 조각들. 마이페이지와 회원가입에서 함께 쓴다.
-import { MAX_COUNT, MAX_TOTAL, sizeText, totalSize } from "../video.js";
+import { LINK_ONLY, MAX_COUNT, MAX_TOTAL, sizeText, totalSize } from "../video.js";
 
 // 영상 목록. 줄마다 지우기 버튼이 있다
 export function VideoList({ videos, onDelete }) {
@@ -24,11 +24,11 @@ export function VideoList({ videos, onDelete }) {
 export function VideoLimits({ videos }) {
   return (
     <p className="hint full">
-      영상 {videos.length}/{MAX_COUNT}개 · 파일 합계 {sizeText(totalSize(videos))}/{sizeText(MAX_TOTAL)}
+      영상 {videos.length}/{MAX_COUNT}개{!LINK_ONLY && ` · 파일 합계 ${sizeText(totalSize(videos))}/${sizeText(MAX_TOTAL)}`}
       <br />
       {videos.length >= MAX_COUNT
         ? "5개를 모두 채웠어요. 더 올리려면 하나를 지워 주세요."
-        : "파일은 하나에 10분, 2GB까지 올릴 수 있어요. 여러 개를 한 번에 골라도 돼요."}
+        : LINK_ONLY ? "유튜브처럼 영상을 볼 수 있는 주소를 적어 주세요." : "파일은 하나에 10분, 2GB까지 올릴 수 있어요. 여러 개를 한 번에 골라도 돼요."}
     </p>
   );
 }

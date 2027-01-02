@@ -1,5 +1,6 @@
 // 연주 영상의 제한과 검사. 제한은 서버(backend/videos.py)와 같은 값이다.
 const GB = 1024 ** 3;
+export const LINK_ONLY = import.meta.env.LINK_ONLY; // 배포한 사이트에서는 링크만 받는다 (vite.config.js)
 export const MAX_COUNT = 5; // 파일과 링크를 합친 개수
 const MAX_SIZE = 2 * GB; // 파일 하나
 export const MAX_TOTAL = 5 * GB; // 파일을 모두 더한 크기
