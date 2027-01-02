@@ -4,6 +4,7 @@ const TRY_LATER = "잠시 후 다시 시도해 주세요";
 
 // 실패하면 status(결과 번호)와 message(안내 문구)가 담긴 오류를 낸다
 function makeError(status, message) {
+  if (status === 401) window.dispatchEvent(new Event("need-login")); // App.jsx가 받아서 로그인 화면으로 보낸다
   return Object.assign(new Error(message), { status });
 }
 
@@ -27,7 +28,7 @@ async function request(method, path, body) {
 }
 
 export const signup = (values) => request("POST", "/api/signup", values);
-export const login = (email, password) => request("POST", "/api/login", { email, password });
+export const login = (email, password, keep) => request("POST", "/api/login", { email, password, keep });
 export const logout = () => request("POST", "/api/logout");
 export const getMe = () => request("GET", "/api/me");
 export const getMembers = () => request("GET", "/api/members");

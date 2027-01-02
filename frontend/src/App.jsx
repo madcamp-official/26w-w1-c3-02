@@ -15,6 +15,7 @@ import SignupPage from "./pages/SignupPage.jsx";
 export default function App() {
   const [me, setMe] = useState(null); // 로그인한 회원. 로그인 전이면 null
   const [checking, setChecking] = useState(true); // 로그인했는지 확인하는 중인지
+  const [expired, setExpired] = useState(false); // 오래 쓰지 않아서 로그아웃됐는지
   const [error, setError] = useState("");
   const { pathname, search } = useLocation(); // 지금 주소
 
@@ -28,10 +29,23 @@ export default function App() {
       .finally(() => setChecking(false));
   }, []);
 
+  // 쓰던 중에 로그인이 끝났으면 로그아웃 상태로 바꾼다
+  useEffect(() => {
+    if (!me) return;
+    const end = () => {
+      setMe(null);
+      setExpired(true);
+    };
+    window.addEventListener("need-login", end);
+    return () => window.removeEventListener("need-login", end);
+  }, [me]);
+
   if (checking) return null;
 
+  const notice = expired ? "로그인이 끝났어요. 다시 로그인해 주세요." : undefined;
+
   // 로그인해야 볼 수 있는 화면. 로그인 전이면 로그인 페이지로 보내고, 로그인하면 보려던 화면(from)으로 돌아온다.
-  const needLogin = (page) => (me ? page : <Navigate to="/login" replace state={{ from: pathname + search }} />);
+  const needLogin = (page) => (me ? page : <Navigate to="/login" replace state={{ from: pathname + search, notice }} />);
 
   return (
     <>

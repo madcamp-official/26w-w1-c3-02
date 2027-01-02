@@ -2,12 +2,12 @@
 import re
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from auth import check_password, get_current_member, hash_password
+from auth import check_password, clear_login, get_current_member, hash_password, save_login
 from database import get_db
 from models import SESSIONS, Member, MemberSession, MemberVideo
 
@@ -43,6 +43,7 @@ class SignupInput(BaseModel):
 class LoginInput(BaseModel):
     email: str = Field(max_length=300)
     password: str = Field(max_length=100)
+    keep: bool = False  # 로그인 상태 유지를 체크했는지
 
 
 class MyInfoInput(BaseModel):
@@ -109,19 +110,19 @@ def signup(data: SignupInput, db: Session = Depends(get_db)):
 
 # A-02 로그인
 @router.post("/login")
-def login(data: LoginInput, request: Request, db: Session = Depends(get_db)):
+def login(data: LoginInput, response: Response, db: Session = Depends(get_db)):
     email = data.email.strip().lower()
     member = db.exec(select(Member).where(Member.email == email)).first()
     if member is None or not check_password(data.password, member.password_hash):
         raise HTTPException(401, "이메일 또는 비밀번호가 맞지 않습니다")
-    request.session["member_id"] = member.id  # 쿠키에 회원 번호를 남긴다
+    save_login(response, member.id, data.keep)
     return my_info(db, member)
 
 
 # A-03 로그아웃
 @router.post("/logout", status_code=204)
-def logout(request: Request):
-    request.session.clear()
+def logout(response: Response):
+    clear_login(response)
 
 
 # A-04 내 정보 보기

@@ -16,7 +16,7 @@ export default function LoginPage({ onLogin }) {
     const form = new FormData(event.currentTarget);
     setSending(true);
     try {
-      onLogin(await login(form.get("email"), form.get("password")));
+      onLogin(await login(form.get("email"), form.get("password"), form.has("keep")));
       navigate(from ?? "/posts", { replace: true });
     } catch (e) {
       setError(e.message);
@@ -30,6 +30,9 @@ export default function LoginPage({ onLogin }) {
       {notice && <p className="notice center" role="status">{notice}</p>}
       <Field label="이메일" name="email" type="email" placeholder="가입한 이메일" required autoComplete="email" />
       <Field label="비밀번호" name="password" type="password" placeholder="숫자 6자리" required inputMode="numeric" maxLength={6} autoComplete="current-password" />
+      <label className="keep-login">
+        <input type="checkbox" name="keep" /> 로그인 상태 유지 <span className="hint">30일 동안</span>
+      </label>
       {error && <p className="error center" role="alert">{error}</p>}
       <button className="button main-button" disabled={sending}>로그인</button>
       <p className="center">

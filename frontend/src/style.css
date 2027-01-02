@@ -104,6 +104,8 @@ body:has(.intro) { overflow-x: hidden; }
 .field p { min-height: 21px; margin-top: 4px; }
 input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #6a6582; border-radius: 10px; background: var(--inner); color: var(--ink); font: inherit; }
 input[aria-invalid="true"] { border-color: var(--red); }
+.keep-login { display: flex; align-items: center; align-self: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.keep-login input { width: 20px; height: 20px; margin: 0; accent-color: #ffffff; cursor: pointer; }
 
 /* 세션 고르는 버튼. 고르면 악기 색이 채워진다. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
