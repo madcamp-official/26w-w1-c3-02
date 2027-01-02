@@ -261,7 +261,7 @@ CREATE TABLE notification (
 
 ## 배포 결과물
 
-- **서비스 URL:**
+- **서비스 URL:** https://letsplay-ub6k.onrender.com
 - **시연 영상:** (선택)
 
 ### 실행 방법
@@ -318,8 +318,8 @@ npm.cmd run dev
 |---|---|
 | Frontend | React, React Router, Vite, JavaScript |
 | Backend | Python, FastAPI, SQLModel, Uvicorn |
-| Database | SQLite (개발), PostgreSQL (배포 예정) |
-| Deployment |  |
+| Database | SQLite (개발), PostgreSQL (배포) |
+| Deployment | Render, Neon |
 | 기타 | Git, GitHub, VS Code, Claude Code |
 
 ---
