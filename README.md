@@ -310,6 +310,7 @@ npm.cmd run dev
 | 환경 변수 `SECRET_KEY` | 로그인 쿠키에 서명할 긴 임의의 값 |
 
 - 두 환경 변수는 비밀 값이라 저장소에 올리지 않고 Render에만 적습니다.
+- `main`에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 화면 빌드와 서버 실행을 확인하고 자동으로 배포합니다. 확인에 실패하면 배포하지 않습니다.
 - Render 무료 서버는 다시 켜질 때 올린 파일이 지워지므로, 배포한 사이트에서는 연주 영상을 링크로만 받습니다.
 
 ### 기술 스택

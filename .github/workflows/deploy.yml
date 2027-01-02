@@ -1,0 +1,42 @@
+# main에 push하면 코드를 확인하고, 괜찮으면 Render에 배포한다.
+# RENDER_DEPLOY_HOOK은 GitHub 저장소의 Settings > Secrets and variables > Actions에 넣어 둔 비밀 주소다.
+name: 배포
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "frontend/**", ".github/workflows/deploy.yml"]  # 문서만 고쳤으면 배포하지 않는다
+  workflow_dispatch:  # Actions 화면에서 직접 실행할 수도 있다
+
+permissions:
+  contents: read
+
+concurrency: deploy  # 한 번에 하나씩 배포한다
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: 화면이 빌드되는지 확인
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: 서버가 켜지는지 확인
+        working-directory: backend
+        run: pip install -q -r requirements.txt && python -c "import main"
+
+      - name: Render에 배포 시작
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::RENDER_DEPLOY_HOOK을 GitHub 저장소에 넣어 주세요"; exit 1; fi
+          curl -fsS -o /dev/null -X POST "$HOOK"
