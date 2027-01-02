@@ -76,9 +76,9 @@ class Application(SQLModel, table=True):
     status: str = Field(default="pending", max_length=10)
 
 
-# 수락과 거절 알림. 글이 지워져도 남도록 곡과 가수를 따로 적는다.
+# 수락, 거절, 참여 취소(removed) 알림. 글이 지워져도 남도록 곡과 가수를 따로 적는다.
 class Notification(SQLModel, table=True):
-    __table_args__ = (CheckConstraint("type IN ('accepted', 'rejected')"),)
+    __table_args__ = (CheckConstraint("type IN ('accepted', 'rejected', 'removed')"),)
 
     id: int | None = Field(default=None, primary_key=True)
     member_id: int = Field(foreign_key="member.id")

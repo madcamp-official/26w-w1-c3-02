@@ -40,7 +40,7 @@ export default function MyPage({ me, onChange }) {
         </dl>
       </section>
 
-      <MyPosts />
+      <MyPosts me={me} />
       <MyApplications />
       <MyNotifications />
     </div>

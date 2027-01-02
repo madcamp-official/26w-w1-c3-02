@@ -1,4 +1,4 @@
-# 마이페이지 API: 내 글과 지원 현황, 글 삭제, 수락과 거절, 내가 지원한 글, 알림
+# 마이페이지 API: 내 글과 지원 현황, 글 삭제, 수락과 거절, 참가자 내보내기, 내가 지원한 글, 알림
 # 내 정보는 members.py, 지원하기와 지원 취소는 applications.py에 있다.
 from datetime import timezone
 
@@ -10,6 +10,7 @@ from auth import get_current_member
 from database import get_db
 from members import member_info
 from models import Application, Member, Notification, Post, Slot
+from posts import posts_info
 
 router = APIRouter(prefix="/api")
 
@@ -42,12 +43,13 @@ def post_applications(db: Session, post: Post) -> list[dict]:
 def list_my_posts(db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
     posts = db.exec(select(Post).where(Post.leader_id == me.id).order_by(Post.id.desc())).all()
     result = []
-    for p in posts:
+    for p, info in zip(posts, posts_info(db, posts, me)):
         applications = post_applications(db, p)
         result.append({
             "id": p.id,
             "song": p.song,
             "artist": p.artist,
+            "slots": info["slots"],  # 자리마다 누가 맡았는지
             "applications": [a for a in applications if a["status"] == "pending"],
             "decided": [a for a in applications if a["status"] != "pending"],  # 수락하거나 거절한 내역
         })
@@ -92,7 +94,7 @@ def decide(db: Session, application: Application, status: str):
         raise HTTPException(409, "이미 결과가 나왔습니다")
 
 
-# 지원 결과 알림을 하나 만든다. 글이 지워져도 남도록 곡과 가수를 따로 적는다.
+# 알림을 하나 만든다. 글이 지워져도 남도록 곡과 가수를 따로 적는다.
 def add_notification(db: Session, member_id: int, type: str, post: Post):
     db.add(Notification(member_id=member_id, type=type, song=post.song, artist=post.artist, leader_id=post.leader_id))
 
@@ -148,6 +150,35 @@ def delete_decision(application_id: int, db: Session = Depends(get_db), me: Memb
     if application.status == "pending":
         raise HTTPException(409, "아직 결과를 정하지 않은 지원입니다")
     db.delete(application)
+    db.commit()
+
+
+# ---------- 참가자 편집 ----------
+
+# 참가자 내보내기. 자리는 다시 구하는 중이 되고, 내보낸 회원은 알림을 받는다.
+@router.delete("/slots/{slot_id}/member", status_code=204)
+def remove_member(slot_id: int, db: Session = Depends(get_db), me: Member = Depends(get_current_member)):
+    slot = db.get(Slot, slot_id)
+    if slot is None:
+        raise HTTPException(404, "없는 글입니다")
+    post = db.get(Post, slot.post_id, with_for_update=True)
+    if post.leader_id != me.id:
+        raise HTTPException(403, "내가 올린 글의 참가자만 내보낼 수 있습니다")
+    db.refresh(slot)  # 잠그는 동안 바뀌었을 수 있어서 다시 읽는다
+    if slot.member_id is None:
+        raise HTTPException(409, "이미 비어 있는 자리입니다")
+    if slot.member_id == me.id:
+        raise HTTPException(409, "팀장은 자기 자리에서 나갈 수 없습니다")
+
+    add_notification(db, slot.member_id, "removed", post)
+    # 더는 참가자가 아니므로 '수락' 내역도 지운다
+    db.exec(delete(Application).where(
+        Application.slot_id == slot_id,
+        Application.applicant_id == slot.member_id,
+        Application.status == "accepted",
+    ))
+    slot.member_id = None
+    db.add(slot)
     db.commit()
 
 

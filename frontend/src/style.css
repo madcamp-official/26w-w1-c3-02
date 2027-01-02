@@ -242,10 +242,14 @@ textarea { display: block; resize: vertical; }
 .my-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .my-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-radius: 12px; background: var(--inner); overflow-wrap: anywhere; }
 .my-list li > p { min-width: 0; }
+.edit-members { width: 100%; margin: 4px 0 0; padding: 4px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.my-list .edit-members li { min-height: 52px; padding: 6px 0; }
+.edit-members .slot-name { min-width: 72px; padding: 2px 10px; }
+.edit-members .button { margin-left: auto; }
 .my-buttons { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .result { padding: 2px 10px; border-radius: 999px; }
 .result.accepted { background: var(--drum); color: var(--drum-deep); }
-.result.rejected { background: #40191b; color: #ffaaa4; }
+.result.rejected, .result.removed { background: #40191b; color: #ffaaa4; }
 
 /* 이름과, 커서를 올리면 나오는 정보 블록 */
 .member-name { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: default; }
