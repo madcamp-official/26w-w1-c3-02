@@ -1,10 +1,9 @@
 // 내 정보의 '연주 영상' 줄. 영상 파일과 링크를 합쳐 5개까지 올린다.
 import { useEffect, useRef, useState } from "react";
 import { addVideoLink, deleteVideo, uploadVideo } from "../api.js";
-import { findFileError, MAX_COUNT, MAX_TOTAL, sizeText, totalSize } from "../video.js";
+import { findFileError, findUrlError, MAX_COUNT, totalSize } from "../video.js";
 import Popup from "./Popup.jsx";
-
-const findUrlError = (url) => (/^https:\/\/\S+$/.test(url) ? "" : "https://로 시작하는 주소를 적어 주세요");
+import { UploadProgress, VideoErrors, VideoLimits, VideoList } from "./VideoParts.jsx";
 
 // onChange: 바뀐 영상 목록을 App에 알린다
 export default function MyVideos({ videos, onChange }) {
@@ -77,27 +76,8 @@ export default function MyVideos({ videos, onChange }) {
     <div className="info-row">
       <dt>연주 영상</dt>
       <dd>
-        {videos.length > 0 && (
-          <ul className="my-list my-videos">
-            {videos.map((video) => (
-              <li key={video.id}>
-                <a href={video.url} target="_blank" rel="noreferrer">{video.kind === "file" ? video.title ?? "올린 영상" : video.url}</a>
-                <span className="hint">{video.kind === "file" ? `파일 ${sizeText(video.size)}` : "링크"}</span>
-                <button type="button" className="button small" onClick={() => setDeleting(video)}>지우기</button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {upload && (
-          <div className="uploading">
-            <span>{upload.order}{upload.name}</span>
-            <progress aria-label="영상 올리기" max={100} value={upload.percent} />
-            <span>{upload.percent < 100 ? `${upload.percent}%` : "저장하는 중"}</span>
-            <button type="button" className="button small" onClick={() => stopRef.current.abort()}>취소</button>
-            <p className="hint">다 올릴 때까지 이 화면을 벗어나지 마세요</p>
-          </div>
-        )}
+        <VideoList videos={videos} onDelete={setDeleting} />
+        {upload && <UploadProgress upload={upload} onCancel={() => stopRef.current.abort()} />}
 
         {link !== null && (
           <form className="edit-form" onSubmit={handleLink} noValidate>
@@ -110,12 +90,8 @@ export default function MyVideos({ videos, onChange }) {
         <input ref={inputRef} type="file" hidden multiple accept="video/mp4,video/quicktime,video/webm" onChange={handleFiles} />
         <button type="button" className="button small" disabled={isFull || upload !== null} onClick={() => inputRef.current.click()}>파일 올리기</button>
         <button type="button" className="button small" disabled={isFull || link !== null} onClick={() => setLink("")}>링크 적기</button>
-        <p className="hint full">
-          영상 {videos.length}/{MAX_COUNT}개 · 파일 합계 {sizeText(totalSize(videos))}/{sizeText(MAX_TOTAL)}
-          <br />
-          {isFull ? "5개를 모두 채웠어요. 더 올리려면 하나를 지워 주세요." : "파일은 하나에 10분, 2GB까지 올릴 수 있어요. 여러 개를 한 번에 골라도 돼요."}
-        </p>
-        {errors.length > 0 && <div className="error full" role="alert">{errors.map((text, i) => <p key={i}>{text}</p>)}</div>}
+        <VideoLimits videos={videos} />
+        <VideoErrors errors={errors} />
 
         {deleting && (
           <Popup title="이 영상을 지울까요?" confirmLabel="지우기" onConfirm={handleDelete} onClose={() => setDeleting(null)}>

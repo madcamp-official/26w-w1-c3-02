@@ -12,7 +12,7 @@ from sqlmodel import Session, select
 
 from auth import get_current_member
 from database import get_db
-from members import VideoUrl, my_video_info
+from members import MAX_COUNT, VideoUrl, my_video_info
 from models import Member, MemberVideo
 
 router = APIRouter(prefix="/api")
@@ -20,7 +20,6 @@ router = APIRouter(prefix="/api")
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 FILE_TYPES = {"video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm"}
 GB = 1024**3
-MAX_COUNT = 5  # 한 사람이 올릴 수 있는 영상 수. 파일과 링크를 합친다
 MAX_SIZE = 2 * GB  # 파일 하나. 휴대폰으로 찍은 10분짜리 FHD 영상이 들어가는 크기
 MAX_TOTAL = 5 * GB  # 한 사람의 파일을 모두 더한 크기
 

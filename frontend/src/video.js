@@ -8,6 +8,8 @@ const MAX_SECONDS = 10 * 60 + 30; // 10분. 조금 넘는 것은 괜찮다
 export const totalSize = (videos) => videos.reduce((sum, video) => sum + (video.size ?? 0), 0);
 export const sizeText = (size) => (size >= GB ? `${+(size / GB).toFixed(1)}GB` : `${Math.ceil(size / 1024 ** 2)}MB`);
 
+export const findUrlError = (url) => (/^https:\/\/\S+$/.test(url) ? "" : "https://로 시작하는 주소를 적어 주세요");
+
 // 올리기 전에 영상을 살짝 열어 보고, 올릴 수 없으면 이유를, 괜찮으면 ""를 돌려준다.
 // count와 total: 지금까지 올린 영상의 개수와 크기 합계
 export function findFileError(file, count, total) {

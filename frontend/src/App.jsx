@@ -56,7 +56,7 @@ export default function App() {
         {error && <p className="error center" role="alert">{error}</p>}
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/signup" element={<SignupPage onLogin={() => setMe(null)} />} />
           <Route path="/login" element={<LoginPage onLogin={setMe} />} />
           <Route path="/posts" element={needLogin(<PostsPage me={me} />)} />
           <Route path="/posts/new" element={needLogin(<NewPostPage me={me} />)} />

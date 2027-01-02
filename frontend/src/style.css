@@ -257,12 +257,12 @@ textarea { display: block; resize: vertical; }
 .info { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .info-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
 .info-row dt { padding-top: 8px; color: var(--gray); }
-.info-row dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; margin: 0; overflow-wrap: anywhere; }
+.info-row dd, .video-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; margin: 0; overflow-wrap: anywhere; }
 .my-session { padding: 4px 12px; }
 .edit-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
 .edit-form input { flex: 1 1 260px; min-width: 0; }
 .edit-form .error { width: 100%; }
-.info-row .full { width: 100%; }
+.info-row .full, .video-picker .full { width: 100%; }
 .my-videos { width: 100%; gap: 8px; }
 .my-videos li { padding: 6px 12px; }
 .my-videos .button { margin-left: auto; }

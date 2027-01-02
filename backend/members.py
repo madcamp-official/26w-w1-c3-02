@@ -13,6 +13,8 @@ from models import GENRES, SESSIONS, Member, MemberGenre, MemberSession, MemberV
 
 router = APIRouter(prefix="/api")
 
+MAX_COUNT = 5  # 한 사람이 올릴 수 있는 영상 수. 파일과 링크를 합친다
+
 
 # ---------- 화면이 보내는 값과 조건 ----------
 
@@ -40,7 +42,7 @@ class SignupInput(BaseModel):
     genres: set[Literal[GENRES]] = Field(min_length=1)
     genre_other: GenreOther | None = None  # '그 외 장르'를 골랐을 때 직접 적은 이름
     message: Message | None = None
-    video_url: VideoUrl | None = None
+    video_urls: list[VideoUrl] = Field(default=[], max_length=MAX_COUNT)  # 영상 파일은 가입한 뒤에 올린다
 
 
 class LoginInput(BaseModel):
@@ -116,8 +118,8 @@ def signup(data: SignupInput, db: Session = Depends(get_db)):
         for session in data.sessions:
             db.add(MemberSession(member_id=member.id, session=session))
         add_genres(db, member, data)
-        if data.video_url:
-            db.add(MemberVideo(member_id=member.id, url=data.video_url))
+        for url in filter(None, data.video_urls):  # 빈 주소는 뺀다
+            db.add(MemberVideo(member_id=member.id, url=url))
         db.commit()
     except IntegrityError:  # 같은 이메일이 이미 있다
         db.rollback()

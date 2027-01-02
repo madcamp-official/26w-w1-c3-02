@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { signup } from "../api.js";
 import Field from "../components/Field.jsx";
 import GenrePicker from "../components/GenrePicker.jsx";
+import SignupUpload from "../components/SignupUpload.jsx";
+import VideoPicker from "../components/VideoPicker.jsx";
 import { SESSIONS } from "../sessions.js";
 
 // 조건에 맞지 않는 칸마다 이유를 적어 돌려준다. 모두 맞으면 빈 상자 {}다.
@@ -15,15 +17,17 @@ function findErrors(values) {
   if (values.sessions.length === 0) errors.sessions = "세션을 1개 이상 골라 주세요";
   if (values.genres.length === 0) errors.genres = "장르를 1개 이상 골라 주세요";
   if (values.message.length > 200) errors.message = "200자까지 적을 수 있어요";
-  if (values.video_url && !/^https:\/\/\S+$/.test(values.video_url)) errors.video_url = "https://로 시작하는 주소를 적어 주세요";
   return errors;
 }
 
-export default function SignupPage() {
+// onLogin: 영상을 올리려고 새 계정으로 로그인했을 때. 다른 계정으로 로그인해 있었다면 그 로그인은 끝난다
+export default function SignupPage({ onLogin }) {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState([]);
   const [genres, setGenres] = useState([]);
   const [genreOther, setGenreOther] = useState(""); // '그 외 장르'에 직접 적은 이름
+  const [videos, setVideos] = useState([]); // 고른 영상 파일과 링크
+  const [account, setAccount] = useState(null); // 가입한 뒤 파일을 올릴 계정. 아직 가입 전이면 null
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
 
@@ -35,6 +39,9 @@ export default function SignupPage() {
     clearError("sessions");
     setSessions(sessions.includes(code) ? sessions.filter((s) => s !== code) : [...sessions, code]);
   }
+
+  const files = videos.filter((v) => v.kind === "file");
+  const goToLogin = () => navigate("/login", { state: { notice: "가입했어요. 로그인해 주세요." } });
 
   async function handleSubmit(event) {
     event.preventDefault(); // 페이지가 새로고침되는 것을 막는다
@@ -48,22 +55,26 @@ export default function SignupPage() {
       genres,
       genre_other: genreOther,
       message: text("message"),
-      video_url: text("video_url"),
+      video_urls: videos.filter((v) => v.kind === "link").map((v) => v.url),
     };
 
     const found = findErrors(values);
+    if (form.get("video_link")?.trim()) found.video_link = "적고 있는 링크를 추가하거나 취소해 주세요";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
     setSending(true);
     try {
       await signup(values);
-      navigate("/login", { state: { notice: "가입했어요. 로그인해 주세요." } });
+      if (files.length > 0) setAccount({ email: values.email, password: values.password });
+      else goToLogin();
     } catch (e) {
       setErrors(e.status === 409 ? { email: `${e.message}. 로그인해 주세요.` } : { form: e.message });
       setSending(false);
     }
   }
+
+  if (account) return <SignupUpload account={account} files={files} onLogin={onLogin} onDone={goToLogin} />;
 
   return (
     <form className="form" onSubmit={handleSubmit} onChange={(e) => clearError(e.target.name)} noValidate>
@@ -108,7 +119,13 @@ export default function SignupPage() {
         </div>
       </div>
       <Field label="하고 싶은 말" name="message" placeholder="예: 연습할 수 있는 시간, 좋아하는 밴드" hint="선택, 200자까지" error={errors.message} maxLength={200} />
-      <Field label="연주 영상 링크" name="video_url" type="url" placeholder="https://" hint="선택, 영상 파일과 다른 링크는 가입한 뒤 마이페이지에서 더 올릴 수 있어요" error={errors.video_url} maxLength={500} />
+      <div className="field" role="group" aria-labelledby="videos-label">
+        <span id="videos-label" className="label">연주 영상</span>
+        <div>
+          <VideoPicker videos={videos} onChange={setVideos} />
+          <p className={errors.video_link ? "error" : "hint"}>{errors.video_link || "선택, 영상 파일은 가입하기를 누른 다음에 올라가요"}</p>
+        </div>
+      </div>
 
       {errors.form && <p className="error center" role="alert">{errors.form}</p>}
       <button className="button main-button" disabled={sending}>가입하기</button>
